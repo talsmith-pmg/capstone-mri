@@ -36,3 +36,5 @@ dist/
 *.npz
 *.net.gz
 configs/**/*.local.json
+
+.venv-app/

@@ -6,5 +6,5 @@
 - Never install packages into the existing FSL environment. Use a dedicated environment.
 - Do not control GUI applications unless the user explicitly asks for computer interaction. Do not open viewers as part of tests.
 - Setup validation should use standard-library CLI/help/plan and small framework tests. Do not run analysis to validate organization changes.
-- Clearly distinguish existing experimental workflows from placeholders. Pure CSF segmentation, T2 inference, tract selection and executable preprocessing are not implemented by the setup scaffold.
+- Clearly distinguish existing experimental workflows from placeholders. Pure CSF segmentation, T2 inference, named-bundle identification and executable preprocessing remain deferred. Bounded manipulation of existing tracts is implemented and may run locally; generating tractography remains cluster-only.
 - Read `docs/SETUP.md` and `docs/CLI.md` before adapting cluster launch scripts or model interfaces.

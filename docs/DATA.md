@@ -40,4 +40,4 @@ A `tissue_union_mask` from the UNet adapter excludes its others class; it is not
 
 ## Sharing
 
-Clone/push transfers code and documentation only. Transfer MRI data, models and runtime installations separately through an authorized channel. No remote repository has been configured and nothing was published by this setup task.
+Clone/push transfers code and documentation only. Transfer MRI data, models and runtime installations separately through an authorized channel. The code repository is private on GitHub; ignored data, models and installed applications are not included.

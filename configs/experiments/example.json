@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "Example endpoint selection — replace inputs",
+  "tractogram": "../../inputs/SUBJECT/whole_brain.trk",
+  "reference": "../../inputs/SUBJECT/b0.nii.gz",
+  "space": "SUBJECT diffusion space",
+  "alignment_confirmed": false,
+  "regions": {
+    "A": {"path": "../../inputs/SUBJECT/region_a.nii.gz"},
+    "B": {"path": "../../inputs/SUBJECT/atlas.nii.gz", "labels": [1, 2]}
+  },
+  "selection": {"pair": ["A", "B"], "mode": "endpoints", "include": [], "exclude": [], "min_length": 10},
+  "density": true,
+  "preview": {"sample_size": 2000, "seed": 0}
+}

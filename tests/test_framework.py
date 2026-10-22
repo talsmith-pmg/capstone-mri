@@ -44,7 +44,6 @@ class FrameworkTests(unittest.TestCase):
 
     def test_planned_operations_return_explicit_not_implemented(self):
         cases = [("preprocess", "run"), ("segment", "unet", "--modality", "T2"),
-                 ("tractography", "select", "--tractogram", "absent.trk", "--reference", "absent.nii.gz", "--output", "absent-out.trk"),
                  ("tractography", "bundle", "--definition", "absent.json", "--tractogram", "absent.trk", "--output", "absent-out.trk")]
         for args in cases:
             code, _, err = self.invoke(*args)

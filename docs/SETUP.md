@@ -2,6 +2,8 @@
 
 This guide sets up the repository framework. Local inspection, cluster computation and optional GUI viewing use different environments.
 
+For the browser tract experiment app, use the **separate app environment** described in [TRACT_APP.md](TRACT_APP.md). It is independent of the environments below.
+
 ## 1 Set the project directory
 
 ```sh

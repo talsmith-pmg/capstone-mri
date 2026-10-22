@@ -1,0 +1,69 @@
+# Tract Lab: browser experiment workspace
+
+Tract Lab selects and compares **existing** streamlines. It does not generate new pathways, segment MRI, register images or identify named anatomical bundles automatically. Those heavy workflows retain their cluster-only execution guards.
+
+## Install and start
+
+Use Python 3.11 and a dedicated environment; never install into FSL or combine the app extra with the existing `tracking` extra. FURY 2 needs NumPy 2; the preserved tracking environment requires NumPy below 2.
+
+```sh
+python3.11 -m venv .venv-app
+source .venv-app/bin/activate
+python -m pip install -e '.[app,app-test]'
+python -m pip install -r requirements-app.lock.txt
+python scripts/capstone app
+```
+
+Open `http://127.0.0.1:8765` in your browser. An alternative port can be supplied with `app --port 8766`. In this prepared checkout you can also launch directly with `.venv-app/bin/python scripts/capstone app`. The server does not automatically open a browser. Stop it with Ctrl+C. The lock records the tested macOS/Apple Silicon/Python 3.11 package set; other platforms may need a separately tested resolution. No application bundle is included.
+
+Data stays on this machine. The service binds only to loopback, refuses foreign origins, and requires a session token for changes. It is a single-user local service, not a network deployment. FURY renders offscreen; no desktop viewer is launched. Do not use port forwarding or expose the service publicly.
+
+## First experiment
+
+1. Put tractograms, reference images, masks and atlases inside ignored `inputs/`. Existing supplied data is already under `inputs/Mono20221220_Dec_78dir/`. Use Browse to navigate the configured roots, or enter an input path.
+2. Name the experiment and choose an uncompressed TRK/TCK tractogram and a **3D** NIfTI reference in its anatomical space. Give the space a subject-specific name and confirm alignment. Matching dimensions alone cannot establish alignment.
+3. Add named regions. Binary masks must contain 0/1. Atlas regions use positive integer labels separated by commas. Multiple labels form one region. Probability maps need an explicit threshold in [0,1].
+4. Choose a region pair and its relationship: endpoints in A/B (either stored direction) or passage through both. Additional required regions must all be crossed; touching any excluded region rejects a route. All enabled rules combine with AND.
+5. Optionally limit physical length or tortuosity. Tortuosity is length divided by straight-line endpoint distance; closed routes have undefined tortuosity and fail enabled tortuosity filters.
+6. Validate, then Preview sample. Optional MRI slices and coloured region overlays help assess alignment. Top/Front/Side are RAS world-axis camera presets, not a claim of subject ACPC alignment. Camera buttons, slice sliders and line width regenerate an image; no continuous 3D animation is included.
+7. Run full experiment to process the source in bounded memory. The original files and selected geometry remain unchanged. Cancel is available during processing; interrupted output is not advertised as complete.
+8. Save recipe stores an ignored JSON recipe in `inputs/recipes/`. Load recipe can reopen it without a terminal. Complete runs also provide a recipe snapshot and downloadable results. Recipe paths are absolute in app snapshots; when moving to another machine, update them or use relative paths in JSON, resolved from the recipe file's directory.
+
+The preview uses a reproducible reservoir sample of up to 2,000 source streamlines (seed 0). A sparse selection may show no routes even when a full run finds matches. Changing rules does not automatically rerun processing. At most 200,000 points are rendered, in a 960×720 image; display simplification does not alter exported data.
+
+## Results and comparisons
+
+Each unique run lives under ignored `outputs/experiments/`. A completed selection provides `selected.trk`, little-endian uint64 zero-based source IDs, `recipe.json`, `summary.json`, `summary.csv`, `result.json`, source SHA256 fingerprints, software versions, status and logs. The snapshot records the assigned output directory. Cancelled/failed runs retain diagnostics but do not serve incomplete scientific outputs.
+
+Summary reports counts and bounded-memory distributions, with exact count/min/max/mean. Histograms use 50 bins over 0–500 mm for length and 0–10 for tortuosity, with explicit overflow counts. Undefined tortuosity is excluded from that distribution.
+
+Occupancy is retained for comparisons. Optional density images count **each streamline once per visited voxel**; normalized density divides by retained streamline count. These are reconstruction summaries, not fibre counts or connection strength.
+
+Choose two completed selections to compare. Matching source SHA256 permits exact ID intersection/unique counts and Jaccard overlap. Different source files are compared spatially, without inventing individual correspondences. Both require matching grids and the same declared anatomical space. Empty-vs-empty overlap is reported as undefined, not perfect agreement. Do not compare different subjects without externally reviewed registration.
+
+Download TRK exports the selection for DSI Studio. Show in Finder reveals the completed output on macOS, only when explicitly clicked. Open the exported tractogram in your existing DSI Studio session with its matching reference; verify anatomical alignment. The app never launches DSI Studio automatically.
+
+## Limits and safety
+
+One worker handles processing or rendering at a time. The backend supervises combined Python backend/worker RSS with a 2 GiB budget and can terminate an over-budget worker. This is **not** a hard operating-system limit and excludes browser/GPU allocations. Keep other large applications closed; full-subject performance and peak memory have not been measured. References are limited to 16 million voxels and recipes to 16 regions. Large inputs may need cluster execution even though manipulation is allowed locally.
+
+Masks/atlases must share the reference grid and affine. No registration, resampling, affine copying or filename-based correction is performed. Invalid/out-of-bounds streamlines are counted and skipped; entirely invalid sources fail. Segment traversal detects region crossings between stored points, with half-open voxel cells around integer centres.
+
+## CLI and tests
+
+```sh
+python scripts/capstone tractography select --recipe inputs/recipes/EXPERIMENT.json
+python scripts/capstone tractography select --recipe inputs/recipes/EXPERIMENT.json --execute
+python scripts/capstone tractography compare --run-a outputs/experiments/RUN_A --run-b outputs/experiments/RUN_B --execute
+python -m unittest discover -s tests -v
+```
+
+Existing individual select flags remain available. They require `--space 'SUBJECT diffusion' --confirm-alignment`; atlas pairs need both IDs. Optional `--output outputs/selection/result.trk` creates an additional export and must not overwrite an existing file. CLI commands default to plans and do not import FURY merely to print help.
+
+Tests use tiny synthetic fixtures and no supplied MRI analysis. Browser acceptance testing uses the in-app browser DOM controls, never computer mode. For an optional synthetic browser demo:
+
+```sh
+python -c "import sys; sys.path.insert(0, 'tests'); from app_fixtures import fixture; fixture('inputs/synthetic-app-test')"
+```
+
+Then Load recipe → inputs → synthetic-app-test → recipe.json. Expected endpoints: 2 of 4 routes; passage: 3 of 4. This example is deliberately artificial and cannot validate macaque anatomy.

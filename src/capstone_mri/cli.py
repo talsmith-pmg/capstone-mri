@@ -12,12 +12,14 @@ from .runtime import WARNING, require_compute_job
 
 
 def make_parser():
-    p = argparse.ArgumentParser(prog="capstone-mri", description="Macaque MRI workflow framework. Existing workflows default to plan-only; new operations are placeholders.", epilog=WARNING)
+    p = argparse.ArgumentParser(prog="capstone-mri", description="Macaque MRI workflow framework. Existing workflows default to plan-only. Use app for local tract experiments.", epilog=WARNING)
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--project-root", type=Path, help="Checkout root; otherwise CAPSTONE_ROOT or source checkout")
     sub = p.add_subparsers(dest="group", required=True)
     sub.add_parser("init-dirs", help="Create ignored input/output directories in a fresh clone")
     sub.add_parser("paths", help="Print resolved input/output and baseline locations")
+    app = sub.add_parser("app", help="Local browser experiment workspace")
+    app.add_argument("--port", type=int, default=8765)
     inspect = sub.add_parser("inspect", help="Existing bounded inspection tools (default: plan only)")
     ins = inspect.add_subparsers(dest="operation", required=True)
     for name, help_ in [("results", "Existing image/track preview"), ("masks", "Existing image/mask audit"), ("qc", "Existing mask QC images"), ("report", "Regenerate historical provenance report")]:
@@ -25,7 +27,7 @@ def make_parser():
         s.add_argument("--input-dir", type=Path)
         s.add_argument("--output-dir", type=Path)
         s.add_argument("--execute", action="store_true", help="Run the inspection; otherwise print the plan")
-    tract = sub.add_parser("tractography", help="Preserved heavy tracking; planned selection operations", epilog=WARNING)
+    tract = sub.add_parser("tractography", help="Heavy tracking and local selection/comparison operations", epilog=WARNING)
     tr = tract.add_subparsers(dest="operation", required=True)
     for name in ["pilot", "run"]:
         s = tr.add_parser(name, help="Existing sampled-seed pilot" if name == "pilot" else "Existing clean notebook tracking/connectivity workflow", epilog=WARNING)
@@ -33,16 +35,29 @@ def make_parser():
         s.add_argument("--output-dir", type=Path)
         s.add_argument("--seed-stride", type=int, default=100, help="Notebook run only: 100 is a subsampled pilot; 1 uses full seed density")
         s.add_argument("--execute", action="store_true", help="Run only inside an allocated Slurm compute job")
-    s = tr.add_parser("select", help="PLANNED: endpoint/through-region and mask selection")
-    s.add_argument("--tractogram", type=Path, required=True)
-    s.add_argument("--reference", type=Path, required=True)
+    s = tr.add_parser("select", help="Select existing tracts locally; default plan only")
+    s.add_argument("--recipe", type=Path)
+    s.add_argument("--execute", action="store_true")
+    s.add_argument("--space", default="", help="Declared common anatomical space")
+    s.add_argument("--confirm-alignment", action="store_true")
+    s.add_argument("--min-length", type=float)
+    s.add_argument("--max-length", type=float)
+    s.add_argument("--min-tortuosity", type=float)
+    s.add_argument("--max-tortuosity", type=float)
+    s.add_argument("--density", action="store_true")
+    s.add_argument("--tractogram", type=Path)
+    s.add_argument("--reference", type=Path)
     s.add_argument("--atlas", type=Path)
     s.add_argument("--region-a", type=int)
     s.add_argument("--region-b", type=int)
     s.add_argument("--include-mask", type=Path, action="append", default=[])
     s.add_argument("--exclude-mask", type=Path, action="append", default=[])
     s.add_argument("--mode", choices=["endpoints", "through"], default="endpoints")
-    s.add_argument("--output", type=Path, required=True)
+    s.add_argument("--output", type=Path)
+    c = tr.add_parser("compare", help="Compare completed experiment runs; default plan only")
+    c.add_argument("--run-a", type=Path, required=True)
+    c.add_argument("--run-b", type=Path, required=True)
+    c.add_argument("--execute", action="store_true")
     s = tr.add_parser("bundle", help="PLANNED: named anatomical bundle selection")
     s.add_argument("--definition", type=Path, required=True)
     s.add_argument("--tractogram", type=Path, required=True)
@@ -76,7 +91,14 @@ def main(argv=None):
         if args.group == "paths":
             print(json.dumps({"project_root": str(root), "inputs": str(inputs_dir()), "outputs": str(outputs_dir()), "mono": str(mono_data())}, indent=2))
             return 0
-        if args.group == "tractography" and args.operation in ["select", "bundle"]:
+        if args.group == "app":
+            from .app.server import serve
+            serve(args.port)
+            return 0
+        if args.group == "tractography" and args.operation in ("select", "compare"):
+            from .experiments.command import command
+            return command(args)
+        if args.group == "tractography" and args.operation == "bundle":
             print("Not implemented: CLI contract and module placeholders only. See docs/CLI.md.", file=sys.stderr)
             return 2
         if args.group == "preprocess":

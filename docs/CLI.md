@@ -13,7 +13,9 @@ Run `python3 scripts/capstone ...` from a source checkout, or `capstone-mri ...`
 | `tractography pilot` | Existing heavy pilot retained | Fixed Mono filenames, 125 sampled WM voxels; compute job only |
 | `tractography run` | Existing cleaned notebook retained | Executes its code cells, including tracking/connectivity; compute job only |
 | `segment unet` | Experimental existing T1 adapter | Linux/backend setup and end-to-end model execution unvalidated; compute job only |
-| `tractography select` | Placeholder | Help/arguments exist; returns code 2 without reading/writing data |
+| `tractography select` | Implemented | Plan by default; `--execute` runs bounded local filtering |
+| `tractography compare` | Implemented | Compare completed selections; plan by default |
+| `app` | Implemented | Start local browser experiment service |
 | `tractography bundle` | Placeholder | Help/arguments exist; returns code 2 without reading/writing data |
 | `preprocess plan` | Planning scaffold | Describes required acquisition-specific stages |
 | `preprocess run` | Placeholder | Returns code 2; does not run unreviewed examples |
@@ -36,9 +38,9 @@ The commands above only print plans, except `paths`, which prints paths. Add `--
 
 `segment unet` accepts `--image`, `--output-dir`, `--config` and `--modality`. Only the pinned T1 adapter is available. T2 is an explicit reserved interface and returns code 2. Segmentation templates are not auto-filled with invented executable hashes or tissue mappings.
 
-## Planned tract selection contract
+## Tract selection contract
 
-These examples describe future operations. **They currently return “not implemented.”**
+Selection is implemented; see [TRACT_APP.md](TRACT_APP.md). Add `--space "SUBJECT diffusion" --confirm-alignment` to declare aligned inputs. `--execute` runs the operation.
 
 ```sh
 python3 scripts/capstone tractography select \
@@ -49,9 +51,9 @@ python3 scripts/capstone tractography select \
   --output outputs/selection/region_1_to_2.trk
 ```
 
-- `--mode endpoints`: future selection should retain streamlines with endpoints in A and B, accepting either stored orientation.
-- `--mode through`: future selection should require intersection with both regions anywhere along the path.
-- `--include-mask PATH` and `--exclude-mask PATH`: repeatable mask arguments for future inclusion/exclusion rules. Combination logic and boundary sampling need implementation and tests.
+- `--mode endpoints`: selection will retain streamlines with endpoints in A and B, accepting either stored orientation.
+- `--mode through`: selection will require intersection with both regions anywhere along the path.
+- `--include-mask PATH` and `--exclude-mask PATH`: repeatable mask arguments for inclusion/exclusion rules. All inclusion regions are required; any exclusion hit rejects a route.
 - `--reference`: required to establish spatial meaning; matching array dimensions is not enough.
 - Atlas IDs 1 and 2 above are syntax examples, not verified anatomical names.
 - “A to B” is not evidence of neural signal direction.

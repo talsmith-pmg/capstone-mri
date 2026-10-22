@@ -1,0 +1,151 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const token = document.querySelector('meta[name=session-token]').content;
+let active = null, browseTarget = null, browsePath = '', browseParents = [], lastRecipe = null;
+let camera = {yaw:-60,pitch:25,zoom:1,line_width:1.5,show_slices:true};
+let generation = 0;
+let previewSettings = {sample_size:2000,seed:0};
+async function api(path, data) {
+  const r = await fetch(path, data === undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':token},body:JSON.stringify(data)});
+  const value = await r.json(); if (!r.ok) throw Error(typeof value.detail === 'string' ? value.detail : JSON.stringify(value)); return value;
+}
+function message(s) {$('jobStatus').textContent=s;}
+function report(e) {message('Could not complete: '+e.message);}
+function stale() {generation++;$('previewState').textContent='Settings changed · Preview again';}
+function options() {
+  const names = [...document.querySelectorAll('.region-name')].map(x=>x.value).filter(Boolean);
+  for (const id of ['pairA','pairB']) {
+    const old=$(id).value; $(id).replaceChildren(new Option('None',''),...names.map(n=>new Option(n,n))); $(id).value=old;
+  }
+}
+function addRegion(name='', spec={}, rule='none') {
+  const node=$('regionTemplate').content.firstElementChild.cloneNode(true);
+  node.querySelector('.region-name').value=name;
+  node.querySelector('.region-path').value=spec.path||'';
+  node.querySelector('.region-type').value=spec.labels?'labels':spec.threshold!==undefined?'threshold':'binary';
+  node.querySelector('.region-values').value=spec.labels?spec.labels.join(','):spec.threshold??'';
+  node.querySelector('.region-rule').value=rule;
+  node.querySelector('.region-browse').onclick=()=>openBrowser(node.querySelector('.region-path'));
+  node.querySelector('.remove-region').onclick=()=>{node.remove();options();stale();};
+  node.querySelector('.region-name').onchange=options;
+  node.addEventListener('input',stale); $('regions').append(node); options();
+}
+function recipe() {
+  const regions={}, selection={mode:$('mode').value,include:[],exclude:[]};
+  for (const node of document.querySelectorAll('.region')) {
+    const name=node.querySelector('.region-name').value.trim();
+    if (!name || regions[name]) throw Error('Give every region a unique name.');
+    const spec={path:node.querySelector('.region-path').value};
+    const type=node.querySelector('.region-type').value, raw=node.querySelector('.region-values').value;
+    if(type==='labels') spec.labels=raw.split(',').map(s=>Number(s.trim()));
+    if(type==='threshold') {if(raw==='') throw Error('Enter a probability threshold.');spec.threshold=Number(raw);}
+    regions[name]=spec;
+    const rule=node.querySelector('.region-rule').value; if(rule!=='none') selection[rule].push(name);
+  }
+  if ($('pairA').value || $('pairB').value) {
+    if (!$('pairA').value || !$('pairB').value) throw Error('Choose both pair regions.');
+    selection.pair=[$('pairA').value,$('pairB').value];
+  }
+  for(const key of ['min_length','max_length','min_tortuosity','max_tortuosity']) if($(key).value!=='') selection[key]=Number($(key).value);
+  return {version:1,name:$('name').value,tractogram:$('tractogram').value,reference:$('reference').value,space:$('space').value,
+    alignment_confirmed:$('aligned').checked,regions,selection,density:$('density').checked,preview:previewSettings};
+}
+function populate(r) {
+  for(const key of ['name','tractogram','reference','space']) $(key).value=r[key]||'';
+  $('aligned').checked=r.alignment_confirmed===true; $('density').checked=!!r.density;
+  previewSettings=r.preview||{sample_size:2000,seed:0}; $('regions').replaceChildren();
+  const s=r.selection||{};
+  for(const [n,v] of Object.entries(r.regions||{})) addRegion(n,v,(s.include||[]).includes(n)?'include':(s.exclude||[]).includes(n)?'exclude':'none');
+  options();$('pairA').value=s.pair?.[0]||'';$('pairB').value=s.pair?.[1]||'';$('mode').value=s.mode||'endpoints';
+  for(const key of ['min_length','max_length','min_tortuosity','max_tortuosity']) $(key).value=s[key]??'';
+  stale();message('Recipe loaded. Validate the inputs before running.');
+}
+async function openBrowser(target) {browseTarget=target;browseParents=[];await listFiles('');$('browser').showModal();}
+async function listFiles(path) {
+  const data=await api('/api/browse?path='+encodeURIComponent(path));browsePath=data.path;$('browserPath').textContent=path||'Configured data roots';$('files').replaceChildren();
+  for(const entry of data.entries) {
+    const b=document.createElement('button');b.textContent=(entry.directory?'▸ ':'')+entry.name;
+    b.onclick=async()=>{try{if(entry.directory){browseParents.push(browsePath);await listFiles(entry.path);}else{if(browseTarget==='recipe'){populate(await api('/api/recipe?path='+encodeURIComponent(entry.path)));}else{browseTarget.value=entry.path;stale();}$('browser').close();}}catch(e){report(e);}};
+    $('files').append(b);
+  }
+}
+function artifact(id,name) {return `/api/artifacts/${id}/${name}`;}
+function busy(value) {for(const id of ['validate','preview','run','compare']) $(id).disabled=value;$('cancel').hidden=!value;}
+async function start(kind,payload) {
+  if(active) throw Error('A job is already running.');
+  const job=await api('/api/jobs/'+kind,payload);active={id:job.id,kind,generation};busy(true);message('Starting '+kind+'…');await refresh();
+}
+async function preview() {lastRecipe=recipe();await start('preview',{recipe:lastRecipe,camera});}
+async function poll() {
+  if(!active) return;
+  try {
+    const s=await api('/api/jobs/'+active.id);
+    message(s.status==='running'?`${s.progress?.stage||'Starting'} · ${s.progress?.examined??0} examined${s.progress?.rss_bytes?' · '+Math.round(s.progress.rss_bytes/1048576)+' MB Python RSS':''}`:s.status+(s.error?': '+s.error:''));
+    if(s.status!=='running') {
+      const done=active;active=null;busy(false);
+      if(s.status==='complete') {
+        const result=await api(artifact(done.id,'result.json'));
+        if(done.kind==='preview') {
+          $('previewImage').src=artifact(done.id,'preview.png');$('previewImage').hidden=false;$('empty').hidden=true;
+          $('previewState').textContent=done.generation===generation?'Sample preview':'Settings changed · Preview again';$('sampleInfo').textContent=`${result.retained_sampled} retained / ${result.sampled} sampled · ${result.display_points} displayed points · Not full-run counts`;
+          result.shape.forEach((n,i)=>{const input=$(['sliceX','sliceY','sliceZ'][i]);if(input.max==='1'){input.value=Math.floor(n/2);}input.max=n-1;});
+        } else if(done.kind==='compare') showComparison(result);
+        else if(done.kind==='validate') message('Inputs validated. '+result.notice);
+        else message(`Complete: ${result.counts.retained||0} retained / ${result.counts.examined||0} examined. Export the TRK below.`);
+      }
+      await refresh();
+    }
+  } catch(e){report(e);active=null;busy(false);}
+}
+function table(rows) {
+  const t=document.createElement('table');for(const row of rows){const tr=document.createElement('tr');for(const v of row){const td=document.createElement('td');td.textContent=v??'Not defined';tr.append(td);}t.append(tr);}return t;
+}
+function showComparison(r) {
+  $('resultDetail').replaceChildren();const h=document.createElement('h3');h.textContent=r.same_source?'Same-source comparison':'Different-source spatial comparison';$('resultDetail').append(h);
+  const rows=[['Measure','Experiment A','Experiment B'],['Retained',r.a.counts.retained||0,r.b.counts.retained||0],['Mean length · mm',r.a.length_mm.mean,r.b.length_mm.mean],['Mean tortuosity',r.a.tortuosity.mean,r.b.tortuosity.mean],['Spatial occupancy Dice',r.occupancy_dice,'']];
+  if(r.same_source) rows.push(['Shared streamlines',r.shared,''],['Unique streamlines',r.unique_a,r.unique_b],['Streamline Jaccard',r.jaccard,'']);
+  $('resultDetail').append(table(rows));
+}
+async function refresh() {
+  const runs=await api('/api/runs');$('runs').replaceChildren();const previous=[$('compareA').value,$('compareB').value];$('compareA').replaceChildren();$('compareB').replaceChildren();
+  const running = runs.find(r=>r.status==='running');
+  if(running && !active){active={id:running.id,kind:running.kind,generation:-1};busy(true);}
+  for(const run of runs) {
+    if(!['select','compare'].includes(run.kind)) continue;
+    const card=document.createElement('article');card.className='run-card';const title=document.createElement('h3');title.textContent=run.name+' · '+run.status;card.append(title);
+    const p=document.createElement('p');p.textContent=run.id+(run.error?' · '+run.error:'');card.append(p);
+    const links=document.createElement('div');links.className='links';
+    if(run.status==='complete') {
+      if(run.kind==='select') {
+        for(const id of ['compareA','compareB']) $(id).add(new Option(run.name+' · '+run.id.slice(0,8),run.id));
+        const reuse=document.createElement('button');reuse.textContent='Reuse recipe';reuse.onclick=async()=>{try{populate(await api(artifact(run.id,'recipe.json')));}catch(e){report(e);}};links.append(reuse);
+        const details=document.createElement('button');details.textContent='Summary';details.onclick=async()=>{try{const v=await api(artifact(run.id,'summary.json'));$('resultDetail').replaceChildren(table([['Examined',v.counts.examined],['Retained',v.counts.retained||0],['Retained %',v.retained_percentage],['Mean length · mm',v.length_mm.mean],['Mean tortuosity',v.tortuosity.mean]]));const pre=document.createElement('pre');pre.textContent=JSON.stringify({length_mm:v.length_mm,tortuosity:v.tortuosity},null,2);$('resultDetail').append(pre);}catch(e){report(e);}};links.append(details);
+        const reveal=document.createElement('button');reveal.textContent='Show in Finder';reveal.onclick=()=>api('/api/reveal/'+run.id,{}).catch(report);links.append(reveal);
+      }
+      if(run.kind==='compare'){const view=document.createElement('button');view.textContent='View comparison';view.onclick=async()=>{try{showComparison(await api(artifact(run.id,'result.json')));}catch(e){report(e);}};links.append(view);}
+      for(const name of run.artifacts.filter(n=>n!=='preview.png')) {const a=document.createElement('a');a.href=artifact(run.id,name)+'?download=true';a.textContent=name==='selected.trk'?'Download TRK':name;a.download=name;links.append(a);}
+    }
+    card.append(links);$('runs').append(card);
+  }
+  previous.forEach((v,i)=>{if([...$(i?'compareB':'compareA').options].some(o=>o.value===v)) $(i?'compareB':'compareA').value=v;});
+}
+$('addRegion').onclick=()=>addRegion('Region '+(document.querySelectorAll('.region').length+1));
+for(const b of document.querySelectorAll('[data-browse]')) b.onclick=()=>openBrowser($(b.dataset.browse)).catch(report);
+$('loadRecipe').onclick=()=>openBrowser('recipe').catch(report);
+$('saveRecipe').onclick=async()=>{try{const saved=await api('/api/recipes',recipe());message('Recipe saved: '+saved.path+'. Use Load recipe → inputs → recipes to reopen it.');}catch(e){report(e);}};
+$('closeBrowser').onclick=()=>$('browser').close();$('browserUp').onclick=()=>listFiles(browseParents.pop()||'').catch(report);
+$('validate').onclick=()=>{try{start('validate',recipe()).catch(report);}catch(e){report(e);}};
+$('preview').onclick=()=>preview().catch(report);
+$('run').onclick=()=>{try{start('select',recipe()).catch(report);}catch(e){report(e);}};
+$('cancel').onclick=()=>{if(active) api('/api/jobs/'+active.id+'/cancel',{}).then(()=>message('Cancellation requested…')).catch(report);};
+$('refresh').onclick=()=>refresh().catch(report);
+$('compare').onclick=()=>start('compare',{run_a:$('compareA').value,run_b:$('compareB').value}).catch(report);
+function updateCamera() {if($('previewImage').hidden) return;preview().catch(report);}
+for(const b of document.querySelectorAll('[data-preset]')) b.onclick=()=>{const p={axial:[0,85],coronal:[-90,0],sagittal:[0,0]}[b.dataset.preset];[camera.yaw,camera.pitch]=p;updateCamera();};
+$('rotateLeft').onclick=()=>{camera.yaw-=20;updateCamera();};$('rotateRight').onclick=()=>{camera.yaw+=20;updateCamera();};
+$('zoomIn').onclick=()=>{camera.zoom=Math.min(3,camera.zoom*1.2);updateCamera();};$('zoomOut').onclick=()=>{camera.zoom=Math.max(.5,camera.zoom/1.2);updateCamera();};
+$('resetCamera').onclick=()=>{camera={yaw:-60,pitch:25,zoom:1,line_width:1.5,show_slices:true};$('lineWidth').value=1.5;$('showSlices').checked=true;updateCamera();};
+$('lineWidth').onchange=()=>{camera.line_width=Number($('lineWidth').value);updateCamera();};$('showSlices').onchange=()=>{camera.show_slices=$('showSlices').checked;updateCamera();};
+['sliceX','sliceY','sliceZ'].forEach((id,i)=>$(id).onchange=()=>{camera['slice_'+'xyz'[i]]=Number($(id).value);updateCamera();});
+$('regions').addEventListener('change',stale);document.querySelector('.builder').addEventListener('input',stale);
+setInterval(poll,1000);refresh().catch(report);
