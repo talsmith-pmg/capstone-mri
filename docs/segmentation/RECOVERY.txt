@@ -1,0 +1,8 @@
+The initial local inference test was interrupted by a reported computer crash.
+No active segmentation process or completed segmentation output was recovered.
+The backend log was empty; crash cause and model peak memory are unknown.
+Local inference is now blocked before loading the T1.
+Inference requires an allocated Linux Slurm job and a matching Linux UNet-Studio configuration.
+The saved Mac executable cannot run on Linux.
+The Python runner is implemented but model execution and segmentation quality are not validated.
+No further model run was attempted after the crash.

@@ -1,0 +1,22 @@
+{
+  "status": "Planning template only; no executable preprocessing recipe",
+  "input_directory": "inputs/raw/SUBJECT_SESSION",
+  "output_directory": "outputs/preprocessing/SUBJECT_SESSION",
+  "dwi": null,
+  "bvals": null,
+  "bvecs": null,
+  "forward_phase_reference": null,
+  "reverse_phase_reference": null,
+  "phase_encoding_vectors": null,
+  "total_readout_time_seconds": null,
+  "brain_mask_method": null,
+  "topup_config": null,
+  "eddy_version_and_options": null,
+  "structural_t1": null,
+  "structural_t2_optional": null,
+  "structural_preparation": null,
+  "structural_to_dwi_registration": null,
+  "mask_interpolation": null,
+  "manual_steps": [],
+  "required_qc": ["metadata and gradients", "brain coverage", "motion/distortion", "structural tissue classification", "structural-DWI alignment"]
+}

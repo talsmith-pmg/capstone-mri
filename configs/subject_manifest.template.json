@@ -1,0 +1,58 @@
+{
+  "purpose": "Provenance worksheet only; not an executable segmentation configuration",
+  "subject_id": "REPLACE",
+  "session_id": "REPLACE",
+  "structural": {
+    "t1w_original": null,
+    "t2w_optional": null,
+    "brain_mask_in_t1w_space": null,
+    "actual_segmentation_input": null,
+    "actual_registration_moving_image": null,
+    "native_to_acpc_or_stereo_transforms": [],
+    "bias_correction_and_brain_extraction_commands": null,
+    "manual_edits_with_before_and_after_files": []
+  },
+  "segmentation": {
+    "software_and_version": null,
+    "command_or_workflow": null,
+    "parameters_file": null,
+    "atlas_or_model_name_version_sha256": null,
+    "label_mapping_to_wm_gm_csf": null,
+    "native_wm": null,
+    "native_gm": null,
+    "native_csf": null,
+    "output_kind_binary_probability_or_pve": null,
+    "thresholds_and_stage_before_or_after_resampling": null,
+    "overlap_policy": null,
+    "vascular_subcortical_and_cerebellar_label_policy": null
+  },
+  "diffusion": {
+    "preprocessed_dwi": null,
+    "exact_3d_registration_fixed_image": null,
+    "bvals": null,
+    "rotated_bvecs": null,
+    "voxel_sizes_mm": null,
+    "phase_encoding_vectors_and_total_readout_time": null,
+    "distortion_correction_history": null
+  },
+  "registration": {
+    "software_and_version": null,
+    "estimation_command_and_log": null,
+    "image_direction": "structural to diffusion; must verify on actual moving/fixed images",
+    "forward_affine": null,
+    "forward_warp": null,
+    "inverse_warp": null,
+    "ants_image_resampling_transform_list_cli_order": [],
+    "hard_label_interpolation": null,
+    "probability_or_pve_interpolation": null,
+    "transform_direction_validated": false
+  },
+  "execution": {
+    "new_output_directory_outside_source_data": null,
+    "container_digest_or_environment_lock": null,
+    "threads": 1,
+    "allocated_memory_gib": null,
+    "peak_rss_measured": null,
+    "anatomical_qc_review": null
+  }
+}

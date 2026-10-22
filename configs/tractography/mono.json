@@ -1,0 +1,19 @@
+{
+  "status": "Reference settings only; existing scripts/notebook retain these settings internally",
+  "input_directory": "inputs/Mono20221220_Dec_78dir",
+  "output_directory": "outputs/tractography",
+  "dwi": "Mono20221220_gslider_78dir_dwi.nii.gz",
+  "fodf": "rumba_fodf_Mono_Dec_78dir_600iter.nii.gz",
+  "wm": "T1_acpc_wm_mask_warped.nii.gz",
+  "gm": "T1_acpc_gm_mask_warped.nii.gz",
+  "csf": "T1_acpc_csf_mask_warped.nii.gz",
+  "seed_density_per_axis": 2,
+  "step_size_mm": 0.2,
+  "max_angle_degrees": 30,
+  "random_seed": 42,
+  "pilot_sampled_wm_voxels": 125,
+  "notebook_default_seed_stride": 100,
+  "full_seed_stride": 1,
+  "sphere": "HemiSphere(repulsion724); original vertex ordering remains assumed",
+  "warning": "The fODF alone occupies about 10.44 GiB as float64. Compute Canada / Alliance compute nodes only."
+}

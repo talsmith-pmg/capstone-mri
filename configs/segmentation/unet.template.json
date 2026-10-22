@@ -1,0 +1,15 @@
+{
+  "interface": "packaged-2025-09",
+  "t1": "../../inputs/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_t1.nii.gz",
+  "executable": "../../tools/unet-studio-linux/unet_studio",
+  "executable_sha256": "REPLACE_WITH_VERIFIED_LINUX_EXECUTABLE_SHA256",
+  "model": "../../inputs/models/unet_studio/rhesus.t1w.seg5.net.gz",
+  "model_sha256": "63cb5871b34c5e0e21f7991ad4abce7be8245ad0cfcc3eea1da1ed0007b6bd86",
+  "output_root": "../../outputs/segmentation",
+  "prob_threshold": 0.5,
+  "threads": 1,
+  "max_rss_mib": 24576,
+  "timeout_seconds": 1800,
+  "reserve_disk_mib": 512,
+  "status": "Template only. Historical rhesus T1 model. Linux binary/dependencies and inference have not been validated."
+}

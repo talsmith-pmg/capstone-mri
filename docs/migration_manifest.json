@@ -1,0 +1,1646 @@
+{
+  "date": "2026-10-22",
+  "note": "Moves within the same filesystem; source code adaptation follows. Supplied MRI bundle is baseline input. Small files hashed; larger files checked by inode, size and mtime.",
+  "moves": [
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/b0_Mono20221220_gslider_78dir_dwi.gqi.fz",
+      "new": "outputs/dsi_studio/b0_Mono20221220_gslider_78dir_dwi.gqi.fz",
+      "size_bytes": 217191,
+      "mtime_ns": 1792683772276236410,
+      "inode": 139600463,
+      "sha256": "386bfc7bb0fbcc042901d4ee7d551f153dd088fd1085c1abe476ac14bf2b94cf"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/.DS_Store",
+      "new": "inputs/Mono20221220_Dec_78dir/.DS_Store",
+      "size_bytes": 8196,
+      "mtime_ns": 1792534429810156947,
+      "inode": 138997129,
+      "sha256": "f8188a7a40ce65774be423484e17f518c8c4fa1cf2ff90d24a23cfb9f02c3dc1"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/M132_left_label_in_Mono_Dec_HCP.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/M132_left_label_in_Mono_Dec_HCP.nii.gz",
+      "size_bytes": 38869,
+      "mtime_ns": 1790973879434475391,
+      "inode": 134444783,
+      "sha256": "aa738af36a4c01d122edd85d43fbdb4b2f1bdc8e5b77ad566f3a6e4d200a02af"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/M132_left_label_in_Mono_Dec_HCP_int.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/M132_left_label_in_Mono_Dec_HCP_int.nii.gz",
+      "size_bytes": 45528,
+      "mtime_ns": 1790973879434630511,
+      "inode": 134444784,
+      "sha256": "b86dc7539ffa0add7c630b5a13fbb201b30102a6913befebf4820f16f6b14fae"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/M132_right_label_in_Mono_Dec_HCP.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/M132_right_label_in_Mono_Dec_HCP.nii.gz",
+      "size_bytes": 38381,
+      "mtime_ns": 1790973879434778214,
+      "inode": 134444785,
+      "sha256": "182ac7601cfe0335f00732245b695747ba62444d8daa4ec747bc46ef945911eb"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_dwi.bval",
+      "new": "inputs/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_dwi.bval",
+      "size_bytes": 375,
+      "mtime_ns": 1790973881345085468,
+      "inode": 134444789,
+      "sha256": "681f07a98b32bb222d3d7708132e342912573908044e8b83cfa11c2f9e405db5"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_dwi.bvec",
+      "new": "inputs/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_dwi.bvec",
+      "size_bytes": 3223,
+      "mtime_ns": 1790973881345296794,
+      "inode": 134444790,
+      "sha256": "7c05d169aff98c4965ad922ef9bc4d27cdaac155e415da78b59adeed14d1d347"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_dwi.json",
+      "new": "inputs/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_dwi.json",
+      "size_bytes": 140,
+      "mtime_ns": 1790973881345471830,
+      "inode": 134444791,
+      "sha256": "e7fd24ed6d4e52e5eb7bd361ca6dd0b1a515175719eb7bf3199de9b0ddb9c578"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_dwi.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_dwi.nii.gz",
+      "size_bytes": 1065753087,
+      "mtime_ns": 1790973883764103987,
+      "inode": 134444792,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_t1.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_t1.nii.gz",
+      "size_bytes": 28303862,
+      "mtime_ns": 1790973883813392876,
+      "inode": 134444793,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_t1_mask.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_t1_mask.nii.gz",
+      "size_bytes": 80568,
+      "mtime_ns": 1790973883820256598,
+      "inode": 134444794,
+      "sha256": "ce5c22a4e42e66a80e340b021da3d0a39322bc2b9e13dd60755e5cbd4284deef"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Mono_Dec20_left_connect_track.h5",
+      "new": "inputs/Mono20221220_Dec_78dir/Mono_Dec20_left_connect_track.h5",
+      "size_bytes": 44142784,
+      "mtime_ns": 1790973879527927138,
+      "inode": 134444786,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Mono_Dec20_rumba_stps02mm_cmc_78dir.trk",
+      "new": "inputs/Mono20221220_Dec_78dir/Mono_Dec20_rumba_stps02mm_cmc_78dir.trk",
+      "size_bytes": 364803528,
+      "mtime_ns": 1790973880320206238,
+      "inode": 134444787,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Mono_Dec20_rumba_stps02mm_cmc_78dir_more_iter.trk",
+      "new": "inputs/Mono20221220_Dec_78dir/Mono_Dec20_rumba_stps02mm_cmc_78dir_more_iter.trk",
+      "size_bytes": 414943496,
+      "mtime_ns": 1790973881333501450,
+      "inode": 134444788,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/T1_acpc_csf_mask_warped.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/T1_acpc_csf_mask_warped.nii.gz",
+      "size_bytes": 44822,
+      "mtime_ns": 1790973896560641718,
+      "inode": 134444823,
+      "sha256": "cf0323cac2f3b9da79a8e3c68716972b0a8140a08f7108f9e0a0945ee92d14e6"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/T1_acpc_gm_mask_warped.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/T1_acpc_gm_mask_warped.nii.gz",
+      "size_bytes": 51997,
+      "mtime_ns": 1790973896562915431,
+      "inode": 134444824,
+      "sha256": "95c8257bfdb3966d8f37e3b0870c44959a2fa020425ab33dff81cdcd6a3e0d7d"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/T1_acpc_wm_mask_warped.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/T1_acpc_wm_mask_warped.nii.gz",
+      "size_bytes": 46106,
+      "mtime_ns": 1790973896563134882,
+      "inode": 134444825,
+      "sha256": "bacba016c7ef2c325f4b24cc3f41ab58521f02a3fbe308944a6992ea9a3e66b0"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/T1_to_DWI_transform/output0GenericAffine.mat",
+      "new": "inputs/Mono20221220_Dec_78dir/T1_to_DWI_transform/output0GenericAffine.mat",
+      "size_bytes": 193,
+      "mtime_ns": 1790973877543882710,
+      "inode": 134444758,
+      "sha256": "315b87bfa14f8959d96e775dd5c7893877f1006b9c06e809152ba5124c25958f"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/T1_to_DWI_transform/output1InverseWarp.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/T1_to_DWI_transform/output1InverseWarp.nii.gz",
+      "size_bytes": 74544263,
+      "mtime_ns": 1790973877719479507,
+      "inode": 134444759,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/T1_to_DWI_transform/output1Warp.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/T1_to_DWI_transform/output1Warp.nii.gz",
+      "size_bytes": 74596615,
+      "mtime_ns": 1790973877936987865,
+      "inode": 134444760,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/T1_to_DWI_transform/outputInverseWarped.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/T1_to_DWI_transform/outputInverseWarped.nii.gz",
+      "size_bytes": 45853869,
+      "mtime_ns": 1790973878090434298,
+      "inode": 134444761,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/T1_to_DWI_transform/outputWarped.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/T1_to_DWI_transform/outputWarped.nii.gz",
+      "size_bytes": 5723387,
+      "mtime_ns": 1790973878102597505,
+      "inode": 134444762,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/T1_to_DWI_transform/outputWarped.nii.gz.rhesus.mz",
+      "new": "inputs/Mono20221220_Dec_78dir/T1_to_DWI_transform/outputWarped.nii.gz.rhesus.mz",
+      "size_bytes": 302897,
+      "mtime_ns": 1790973878123204089,
+      "inode": 134444763,
+      "sha256": "f19d7bd18d440e56b63fbc7e4926fffe75b52ab8565f3ce8820201b6766b0baa"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/output0GenericAffine.mat",
+      "new": "inputs/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/output0GenericAffine.mat",
+      "size_bytes": 193,
+      "mtime_ns": 1790973878124392089,
+      "inode": 134444765,
+      "sha256": "4cfb0bbfec1b938e3e8bb4b7bbc7451d895f48b2e5468cee35bbb635390d48c3"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/output1InverseWarp.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/output1InverseWarp.nii.gz",
+      "size_bytes": 73194183,
+      "mtime_ns": 1790973878301725577,
+      "inode": 134444766,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/output1Warp.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/output1Warp.nii.gz",
+      "size_bytes": 73263821,
+      "mtime_ns": 1790973878655451794,
+      "inode": 134444767,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/outputInverseWarped.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/outputInverseWarped.nii.gz",
+      "size_bytes": 52381680,
+      "mtime_ns": 1790973878794650634,
+      "inode": 134444769,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/outputWarped.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/Yerkes_to_DWI_transform/outputWarped.nii.gz",
+      "size_bytes": 4810347,
+      "mtime_ns": 1790973878800408145,
+      "inode": 134444770,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/b0_Mono20221220_gslider_78dir_dwi.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/b0_Mono20221220_gslider_78dir_dwi.nii.gz",
+      "size_bytes": 13838483,
+      "mtime_ns": 1790973877529030929,
+      "inode": 134444756,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_comb_iso.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_comb_iso.nii.gz",
+      "size_bytes": 184778550,
+      "mtime_ns": 1790973879257187694,
+      "inode": 134444771,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_comb_iso_smallodf.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_comb_iso_smallodf.nii.gz",
+      "size_bytes": 92372551,
+      "mtime_ns": 1790973879423627764,
+      "inode": 134444772,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_csf.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_csf.nii.gz",
+      "size_bytes": 514780,
+      "mtime_ns": 1790973879424213244,
+      "inode": 134444773,
+      "sha256": "1fc05f4b2df3c26a65dd73e41f8370f0d2b5f7cc7a1397876127d1f37fd4eaf4"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_csf_smallodf.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_csf_smallodf.nii.gz",
+      "size_bytes": 514642,
+      "mtime_ns": 1790973879425589197,
+      "inode": 134444774,
+      "sha256": "4dbbab0b878eb89893032bb7884e2dd50c61fc8a452b40516c90d114495a9d6d"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_gm.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_gm.nii.gz",
+      "size_bytes": 514645,
+      "mtime_ns": 1790973879426477166,
+      "inode": 134444775,
+      "sha256": "0f3cad5d9cb2474145d99dac279791008338f2b1006647331a6cf4ecdcf7fca6"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_gm_smallodf.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_gm_smallodf.nii.gz",
+      "size_bytes": 514090,
+      "mtime_ns": 1790973879426889402,
+      "inode": 134444776,
+      "sha256": "9726e8e3be71240e8276c970f394030d373d363ab0c8196364736c6ec8ce20f7"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_iso.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_iso.nii.gz",
+      "size_bytes": 511953,
+      "mtime_ns": 1790973879427272972,
+      "inode": 134444777,
+      "sha256": "586c412bd090e2b8a435496f3f92a1bf7c35c5d99f371dbb517be714cf1d3f3f"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_iso_smallodf.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_iso_smallodf.nii.gz",
+      "size_bytes": 511741,
+      "mtime_ns": 1790973879429368025,
+      "inode": 134444778,
+      "sha256": "2391e65b354e17888ca7d03f27b22fa1ecbc04b078ecb36578e412333940a47e"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_wm.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_wm.nii.gz",
+      "size_bytes": 500969,
+      "mtime_ns": 1790973879431183130,
+      "inode": 134444779,
+      "sha256": "4f5f41cfb5b2fa67c3ce3f0bf9602e8feb31660bbee9554898cacc85f22c00a9"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/f_wm_smallodf.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/f_wm_smallodf.nii.gz",
+      "size_bytes": 501898,
+      "mtime_ns": 1790973879432959277,
+      "inode": 134444780,
+      "sha256": "61ef28d29e0f98f690cbb3e26f91d284d91dc0e6188fc21e54d6f8877d5fd881"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/gfa.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/gfa.nii.gz",
+      "size_bytes": 544284,
+      "mtime_ns": 1790973879433752708,
+      "inode": 134444781,
+      "sha256": "1950c0d07025c51e8cf1447b6572e44975440aaae43db0f9f102d9cd52127a20"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/left_hem_SC.png",
+      "new": "inputs/Mono20221220_Dec_78dir/left_hem_SC.png",
+      "size_bytes": 87602,
+      "mtime_ns": 1790973879434301981,
+      "inode": 134444782,
+      "sha256": "59aa2e5d5941c9eafb7c89fb0b11505fa892dc0484ca744047521d9e28e01fb6"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/peaks.pam5",
+      "new": "inputs/Mono20221220_Dec_78dir/peaks.pam5",
+      "size_bytes": 2570779840,
+      "mtime_ns": 1790973893530691616,
+      "inode": 134444795,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/peaks_dir.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/peaks_dir.nii.gz",
+      "size_bytes": 1703240,
+      "mtime_ns": 1790973893549994744,
+      "inode": 134444812,
+      "sha256": "29ee7178bb954e205603fbb785b169db1125309d50b6d7d860027f503cec812c"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/peaks_ind.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/peaks_ind.nii.gz",
+      "size_bytes": 505871,
+      "mtime_ns": 1790973893551944885,
+      "inode": 134444813,
+      "sha256": "43417032733bf18604b3dcf28966781dec1c8c4f1f1fd4f9d9f817cea0582f5a"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/peaks_val.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/peaks_val.nii.gz",
+      "size_bytes": 466857,
+      "mtime_ns": 1790973893556520478,
+      "inode": 134444814,
+      "sha256": "9806ba9ef7ca201236f7ee2f0850af8b52b38677fb418274348b1ada631bcefd"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/predict.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/predict.nii.gz",
+      "size_bytes": 20411523,
+      "mtime_ns": 1790973893623548923,
+      "inode": 134444815,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/rumba_fodf_Mono_Dec_78dir.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/rumba_fodf_Mono_Dec_78dir.nii.gz",
+      "size_bytes": 370734215,
+      "mtime_ns": 1790973895198309628,
+      "inode": 134444816,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/rumba_fodf_Mono_Dec_78dir_600iter.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/rumba_fodf_Mono_Dec_78dir_600iter.nii.gz",
+      "size_bytes": 185713194,
+      "mtime_ns": 1790973896074817583,
+      "inode": 134444818,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/rumba_fodf_Mono_Dec_78dir_600iter_small_odf.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/rumba_fodf_Mono_Dec_78dir_600iter_small_odf.nii.gz",
+      "size_bytes": 92836984,
+      "mtime_ns": 1790973896510140495,
+      "inode": 134444821,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Mono20221220_Dec_78dir/shm.nii.gz",
+      "new": "inputs/Mono20221220_Dec_78dir/shm.nii.gz",
+      "size_bytes": 11878884,
+      "mtime_ns": 1790973896559539922,
+      "inode": 134444822,
+      "sha256": null
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Preprocessing/code.sh",
+      "new": "legacy/supplied/preprocessing_scripts/code.sh",
+      "size_bytes": 2859,
+      "mtime_ns": 1790973896563344875,
+      "inode": 134444827,
+      "sha256": "0241e250cede12cf7bee09ef7ab351fa34073f21011ed3b35e78d2ed63a753ca"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Preprocessing/distortionCorrectionTopup.sh",
+      "new": "legacy/supplied/preprocessing_scripts/distortionCorrectionTopup.sh",
+      "size_bytes": 11967,
+      "mtime_ns": 1790973896563532285,
+      "inode": 134444828,
+      "sha256": "89a57f3b906275fc22e7aa07fcb540d40db5729fc3652a978143bc4d6966f557"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Preprocessing/sbatch_code.sh",
+      "new": "legacy/supplied/preprocessing_scripts/sbatch_code.sh",
+      "size_bytes": 3323,
+      "mtime_ns": 1790973896563668363,
+      "inode": 134444829,
+      "sha256": "52f0ac6abba8058b4b2619c0fa763d29dc8e8c7ce4dad0fe867fdf0d98a4ec2c"
+    },
+    {
+      "old": "SETHU_AMIR_MACA_DIFFUSION/Rumba-For_different conditions of macaque 78dir.ipynb",
+      "new": "inputs/reference/original_notebooks/Rumba-For_different conditions of macaque 78dir.ipynb",
+      "size_bytes": 282140,
+      "mtime_ns": 1790973877487022748,
+      "inode": 134444754,
+      "sha256": "81d302f5b0d90656f448d0c9e389db9d80087ba7d8884f1acd6630f0a583c41f"
+    },
+    {
+      "old": "Capstone Project Statement - AS.pdf",
+      "new": "inputs/reference/Capstone Project Statement - AS.pdf",
+      "size_bytes": 96912,
+      "mtime_ns": 1790271488611371855,
+      "inode": 131497211,
+      "sha256": "b28c83330d7be6dced71c5cac9fea942cc52360b552f9cd68a8b8c30217f04d3"
+    },
+    {
+      "old": "tractography_learning/cluster/pilot.py",
+      "new": "src/capstone_mri/tractography/pilot.py",
+      "size_bytes": 3689,
+      "mtime_ns": 1791234620371528441,
+      "inode": 135287696,
+      "sha256": "a29db1a553c7e082d2a2c07c27735aedc52de789a6c83b367ced2c18a6675a87"
+    },
+    {
+      "old": "tractography_learning/cluster/pilot.sbatch",
+      "new": "legacy/previous_pilot.sbatch",
+      "size_bytes": 504,
+      "mtime_ns": 1791234352497470472,
+      "inode": 135287698,
+      "sha256": "d2a6bc882db267aa22d10c3aaee2d9b019c7296f541659d703ecb12e3fe6d9b5"
+    },
+    {
+      "old": "tractography_learning/results/pilot_22544500/parameters.json",
+      "new": "outputs/tractography/pilot_22544500/parameters.json",
+      "size_bytes": 621,
+      "mtime_ns": 1791234457000000000,
+      "inode": 135294009,
+      "sha256": "eed77cb6e201954f32f9fcff7afdef040292520d7ff3b3b36f3bd71a0844d65f"
+    },
+    {
+      "old": "tractography_learning/results/pilot_22544500/pilot.trk",
+      "new": "outputs/tractography/pilot_22544500/pilot.trk",
+      "size_bytes": 739120,
+      "mtime_ns": 1791234493000000000,
+      "inode": 135294010,
+      "sha256": "ac273be924d37750cbd6732ebded4502ab7e02962cceb7fa2c20e18524cd4a6f"
+    },
+    {
+      "old": "tractography_learning/results/pilot_22544500/sampled_seed_voxels.nii.gz",
+      "new": "outputs/tractography/pilot_22544500/sampled_seed_voxels.nii.gz",
+      "size_bytes": 17571,
+      "mtime_ns": 1791234457000000000,
+      "inode": 135294028,
+      "sha256": "57fdbe1d0360e6f529968b83dbedd713925aaa4a7d28366463b232324383f494"
+    },
+    {
+      "old": "tractography_learning/Mono_tractography_clean.ipynb",
+      "new": "notebooks/Mono_tractography_clean.ipynb",
+      "size_bytes": 10622,
+      "mtime_ns": 1790989555124835417,
+      "inode": 134817824,
+      "sha256": "8bd2bbaa5adf317cc8728fa7b7bc479a687a42c752cd4292870a269329cc78c0"
+    },
+    {
+      "old": "tractography_learning/build_notebook.py",
+      "new": "scripts/build_notebook.py",
+      "size_bytes": 8997,
+      "mtime_ns": 1790989554167608571,
+      "inode": 134817797,
+      "sha256": "a89f1ab179038465f4d93c84d2593e03cf4f4e6816d633758373112d1ffe3b36"
+    },
+    {
+      "old": "tractography_learning/inspect_results.py",
+      "new": "src/capstone_mri/inspection.py",
+      "size_bytes": 2899,
+      "mtime_ns": 1790989467086947155,
+      "inode": 134817673,
+      "sha256": "e280653e65b4425d102c0fe6ae2d2affb27f360d8a8ab6358174d7e64d38d95b"
+    },
+    {
+      "old": "tractography_learning/START_HERE.md",
+      "new": "docs/START_HERE.md",
+      "size_bytes": 7336,
+      "mtime_ns": 1790993619841142530,
+      "inode": 134823180,
+      "sha256": "21dfbdd613311175cd46547987a35a015dfaa11bb900c1563cb51a13705fef2d"
+    },
+    {
+      "old": "tractography_learning/TECHNICAL_REFERENCE.md",
+      "new": "docs/TECHNICAL_REFERENCE.md",
+      "size_bytes": 5018,
+      "mtime_ns": 1790993619840892202,
+      "inode": 134846438,
+      "sha256": "c91cf11167aa1c720f8b26275fd330063553b5baeb1624fd379fa2af077bfb6d"
+    },
+    {
+      "old": "tractography_learning/view-pilot.command",
+      "new": "scripts/view-pilot.command",
+      "size_bytes": 292,
+      "mtime_ns": 1791234795093844383,
+      "inode": 135296367,
+      "sha256": "ef6056b391ee79888a164460d7dc599ba1471bc6f3c4bfa1d3fef0a78b93202c"
+    },
+    {
+      "old": "tractography_learning/inspection.json",
+      "new": "outputs/learning/inspection.json",
+      "size_bytes": 11798,
+      "mtime_ns": 1790993236983505083,
+      "inode": 134817683,
+      "sha256": "e681164f8da68ae7aa535d3b5c71460a47b5428bea27ea48382a320631b71d91"
+    },
+    {
+      "old": "tractography_learning/left_connectivity_display_bins.npy",
+      "new": "outputs/learning/left_connectivity_display_bins.npy",
+      "size_bytes": 6856,
+      "mtime_ns": 1791133463427661635,
+      "inode": 135194623,
+      "sha256": "f9c7ac1aaeaac6931e786057f9c589feba4d8baf1198a80c93ca0ca527ccf139"
+    },
+    {
+      "old": "tractography_learning/mindmap-data.json",
+      "new": "outputs/learning/mindmap-data.json",
+      "size_bytes": 3948,
+      "mtime_ns": 1791160232400356535,
+      "inode": 135217016,
+      "sha256": "c8b658b5697070906685ea4381e8221d625857a9460cec1b8bc5845eb4de8ff4"
+    },
+    {
+      "old": "tractography_learning/orientation.png",
+      "new": "outputs/learning/orientation.png",
+      "size_bytes": 166600,
+      "mtime_ns": 1790993236982555883,
+      "inode": 134817682,
+      "sha256": "edb0e85bb6efe77b1ca5bbd64f45ffc9d1bc485b0a5e83927554dc0c9b96d8ec"
+    },
+    {
+      "old": "tractography_learning/tractography_display_sample.trk",
+      "new": "outputs/learning/tractography_display_sample.trk",
+      "size_bytes": 6255828,
+      "mtime_ns": 1792533539553332226,
+      "inode": 138993432,
+      "sha256": null
+    },
+    {
+      "old": "mask_provenance_investigation/inspect_masks.py",
+      "new": "src/capstone_mri/provenance/inspect_masks.py",
+      "size_bytes": 4338,
+      "mtime_ns": 1792537755222559245,
+      "inode": 139020497,
+      "sha256": "b6976af446320baeeba99e5ee4eb7a97632ea672e49ff3cd6b7eaf4476602fc5"
+    },
+    {
+      "old": "mask_provenance_investigation/make_qc_views.py",
+      "new": "src/capstone_mri/provenance/qc.py",
+      "size_bytes": 3799,
+      "mtime_ns": 1792537486807123072,
+      "inode": 139020534,
+      "sha256": "bc958469277d6a68f898ba9c98bd80261adad27ac3d030d62301a116c97861ee"
+    },
+    {
+      "old": "mask_provenance_investigation/write_report.py",
+      "new": "src/capstone_mri/provenance/report.py",
+      "size_bytes": 33343,
+      "mtime_ns": 1792537768865158846,
+      "inode": 139020933,
+      "sha256": "9f80125ea999917d5bd60c6179745fd766912276f590b05dbfb88d0bebd23ef8"
+    },
+    {
+      "old": "mask_provenance_investigation/REPORT.md",
+      "new": "docs/provenance/REPORT.md",
+      "size_bytes": 34347,
+      "mtime_ns": 1792537768897099626,
+      "inode": 139020935,
+      "sha256": "fba34af3e285b3e32a67c023bcb70c0cf7734bab0187b18715f6d5000b29dada"
+    },
+    {
+      "old": "mask_provenance_investigation/REQUEST_FOR_DR_SHMUEL.txt",
+      "new": "docs/provenance/REQUEST_FOR_DR_SHMUEL.txt",
+      "size_bytes": 1727,
+      "mtime_ns": 1792537575758526501,
+      "inode": 139020594,
+      "sha256": "e34c9d066aab00318dff1e3a28be083049fd85a6e71ae20d554292b80d6b1db5"
+    },
+    {
+      "old": "mask_provenance_investigation/subject_manifest.template.json",
+      "new": "configs/subject_manifest.template.json",
+      "size_bytes": 1952,
+      "mtime_ns": 1792537575756680538,
+      "inode": 139020592,
+      "sha256": "82bb3e8f2d203e47b07f3c01b03ec6b57982a6a8526fda6d49f0fbd89f04f578"
+    },
+    {
+      "old": "mask_provenance_investigation/audit_resource_usage.txt",
+      "new": "outputs/provenance/audit_resource_usage.txt",
+      "size_bytes": 777,
+      "mtime_ns": 1792537761003061084,
+      "inode": 139020959,
+      "sha256": "7241db8821a6db83ffd469dbf2cbb48dbc5d1c31eb5cfaa4c4d6bd0c21f59730"
+    },
+    {
+      "old": "mask_provenance_investigation/audit_summary.txt",
+      "new": "outputs/provenance/audit_summary.txt",
+      "size_bytes": 13203,
+      "mtime_ns": 1792537760876637478,
+      "inode": 139020499,
+      "sha256": "2c1d471d42cc80e5a738f2edea27b1e9dc335475d607bf8bc50caf0990a98237"
+    },
+    {
+      "old": "mask_provenance_investigation/axial_mask_qc.png",
+      "new": "outputs/provenance/axial_mask_qc.png",
+      "size_bytes": 201963,
+      "mtime_ns": 1792537493787394067,
+      "inode": 139020541,
+      "sha256": "f8c93b4a84243d06182418bb9bd029ef1e33e8e13d7ffb11003604ac9e2717cd"
+    },
+    {
+      "old": "mask_provenance_investigation/clean_notebook_cells.txt",
+      "new": "outputs/provenance/clean_notebook_cells.txt",
+      "size_bytes": 9174,
+      "mtime_ns": 1792537389304241423,
+      "inode": 139020132,
+      "sha256": "74c8d35d9d69d959f89b94721a2a9db05e4118d603091605e67f3eabf57d29db"
+    },
+    {
+      "old": "mask_provenance_investigation/diffusion_mask_qc.png",
+      "new": "outputs/provenance/diffusion_mask_qc.png",
+      "size_bytes": 216735,
+      "mtime_ns": 1792537493377141222,
+      "inode": 139020540,
+      "sha256": "2f785d47d20e737009337c64c16aa9cf5f09fb2f569872538d7bbf597e0d837c"
+    },
+    {
+      "old": "mask_provenance_investigation/file_inventory.tsv",
+      "new": "outputs/provenance/file_inventory.tsv",
+      "size_bytes": 5679,
+      "mtime_ns": 1792537397398677562,
+      "inode": 139020153,
+      "sha256": "7cb8b80d7f6670ace1f99ba568924c7cbc0874af483a9b27b423ba9907ff8555"
+    },
+    {
+      "old": "mask_provenance_investigation/image_audit.json",
+      "new": "outputs/provenance/image_audit.json",
+      "size_bytes": 46237,
+      "mtime_ns": 1792537760868849267,
+      "inode": 139020505,
+      "sha256": "2b00d469c0d91ba515c6e522ec44e122f49f9ca798d26f7c8828bc4d1dc0c179"
+    },
+    {
+      "old": "mask_provenance_investigation/native_brain_mask_qc.png",
+      "new": "outputs/provenance/native_brain_mask_qc.png",
+      "size_bytes": 653370,
+      "mtime_ns": 1792537495104418845,
+      "inode": 139020542,
+      "sha256": "c0ea6e261dbf6796bb35ee3d8170b04aec0be7b292e262e05480998fdd03698f"
+    },
+    {
+      "old": "mask_provenance_investigation/original_notebook_cells.txt",
+      "new": "outputs/provenance/original_notebook_cells.txt",
+      "size_bytes": 23985,
+      "mtime_ns": 1792537389303690226,
+      "inode": 139020131,
+      "sha256": "055e73452aa8469f51ec0271d5f15b2437f480e895f2c9b47f0750de93b6cd10"
+    },
+    {
+      "old": "mask_provenance_investigation/rumba_fraction_support.json",
+      "new": "outputs/provenance/rumba_fraction_support.json",
+      "size_bytes": 282,
+      "mtime_ns": 1792537545577137329,
+      "inode": 139020573,
+      "sha256": "4b1959287097cbd2281ddbfb04732d1db38fc1ee5711a408deac68d959c19a29"
+    },
+    {
+      "old": "mask_provenance_investigation/search_hits.txt",
+      "new": "outputs/provenance/search_hits.txt",
+      "size_bytes": 10560,
+      "mtime_ns": 1792537525140086539,
+      "inode": 139020558,
+      "sha256": "7613402c90bd9ed319da15c7ba5ef4a44e945b940e1f018ba5d9de153313bee3"
+    },
+    {
+      "old": "mask_provenance_investigation/source_sha256.json",
+      "new": "outputs/provenance/source_sha256.json",
+      "size_bytes": 1693,
+      "mtime_ns": 1792537760875756256,
+      "inode": 139020506,
+      "sha256": "d31824aa7568a7ae15ad11ba0adcfeb16ddf034e7f6371833da68e79fb4bc14b"
+    },
+    {
+      "old": "mask_provenance_investigation/validation.txt",
+      "new": "outputs/provenance/validation.txt",
+      "size_bytes": 339,
+      "mtime_ns": 1792537768923442291,
+      "inode": 139021007,
+      "sha256": "f938a38390ad1a2e3d08cecdf7e38f5aa8eb6ed9beb227ebe28f306699560e4e"
+    },
+    {
+      "old": "t1_segmentation/segment_t1.py",
+      "new": "src/capstone_mri/segmentation/unet_studio.py",
+      "size_bytes": 18033,
+      "mtime_ns": 1792620351632635787,
+      "inode": 139314549,
+      "sha256": "47b8657bf4f16b550eedc84b544e8a5559d6baa687b13346cf0a28d5560d0e3f"
+    },
+    {
+      "old": "t1_segmentation/mono.json",
+      "new": "configs/segmentation/mono.local.json",
+      "size_bytes": 608,
+      "mtime_ns": 1792620038904316171,
+      "inode": 139314552,
+      "sha256": "e5175ea6d47317bc2e843ab54fa902e6cba75a2e8c0b8412cc11d2a4f28df9b1"
+    },
+    {
+      "old": "t1_segmentation/RECOVERY.txt",
+      "new": "docs/segmentation/RECOVERY.txt",
+      "size_bytes": 577,
+      "mtime_ns": 1792620351634061324,
+      "inode": 139338358,
+      "sha256": "df80b59595448d1c17f7adbebe2d8139bc993948e4f0f83d0185d444e6bc518a"
+    },
+    {
+      "old": "t1_segmentation/runs/run_20261021T220059032934Z/backend.log",
+      "new": "outputs/segmentation/run_20261021T220059032934Z/backend.log",
+      "size_bytes": 0,
+      "mtime_ns": 1792620061096576580,
+      "inode": 139314570,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old": "t1_segmentation/runs/run_20261021T220059032934Z/input/T1_RAS.nii.gz",
+      "new": "outputs/segmentation/run_20261021T220059032934Z/input/T1_RAS.nii.gz",
+      "size_bytes": 28714823,
+      "mtime_ns": 1792620059925752871,
+      "inode": 139314569,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/runs/run_20261021T220059032934Z/run.json",
+      "new": "outputs/segmentation/run_20261021T220059032934Z/run.json",
+      "size_bytes": 4073,
+      "mtime_ns": 1792620351633622089,
+      "inode": 139314567,
+      "sha256": "39b0b2dd7f8b443da42151f8f9f1c534052273742691c8cb0ebefe85b01e8d19"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/commit.json",
+      "new": "outputs/provenance/unet_studio_reference/commit.json",
+      "size_bytes": 114,
+      "mtime_ns": 1792619810399064461,
+      "inode": 139308213,
+      "sha256": "63a2c6ca5049669f8f5de48ad4f6b0e2cf6841f9304fdb5a720fc433a029a7b1"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/evaluate.cpp",
+      "new": "outputs/provenance/unet_studio_reference/evaluate.cpp",
+      "size_bytes": 18135,
+      "mtime_ns": 1792619809924772214,
+      "inode": 139308208,
+      "sha256": "c4b37e0ec09e9848f020947b0a40a819d80c7bcaf64851609a9aaa82c74422d7"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/evaluate.hpp",
+      "new": "outputs/provenance/unet_studio_reference/evaluate.hpp",
+      "size_bytes": 2189,
+      "mtime_ns": 1792619810056721382,
+      "inode": 139308209,
+      "sha256": "7a01cf14c00990679b3a80546f1e9bcaa18412c5c315b58b7f671a410f864e4a"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/mac_package.json",
+      "new": "outputs/provenance/unet_studio_reference/mac_package.json",
+      "size_bytes": 256,
+      "mtime_ns": 1792619852791362431,
+      "inode": 139308408,
+      "sha256": "bb1299ce93d0974bf2ecd66a023c7b8e618b30593d37cae80500a10188ba1c6a"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/mac_package_inventory.tsv",
+      "new": "outputs/provenance/unet_studio_reference/mac_package_inventory.tsv",
+      "size_bytes": 6464,
+      "mtime_ns": 1792619852554592378,
+      "inode": 139308407,
+      "sha256": "74ac5d1fed66217c75a302d179db09fa0063a30b4beab4b5c6d24d815f90a757"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/main.cpp",
+      "new": "outputs/provenance/unet_studio_reference/main.cpp",
+      "size_bytes": 7730,
+      "mtime_ns": 1792619809729078468,
+      "inode": 139308207,
+      "sha256": "564f2de984f2aade176aee169c191a7a30f95828cf7816fac13a67c6e7e38d6f"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/mainwindow_evaluation.cpp",
+      "new": "outputs/provenance/unet_studio_reference/mainwindow_evaluation.cpp",
+      "size_bytes": 19742,
+      "mtime_ns": 1792619810260421938,
+      "inode": 139308210,
+      "sha256": "e0c8f62e0a67d856b11beb4428168ea95fb420936dbc51789408007a3c1b7e69"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/model_tree.json",
+      "new": "outputs/provenance/unet_studio_reference/model_tree.json",
+      "size_bytes": 8662,
+      "mtime_ns": 1792619922741336291,
+      "inode": 139308737,
+      "sha256": "91453b08045acbb8f133c0c9afe8fe944412c5b0ec379706e7801bf35e1d39e5"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/packaged_era_build.yml",
+      "new": "outputs/provenance/unet_studio_reference/packaged_era_build.yml",
+      "size_bytes": 11137,
+      "mtime_ns": 1792619914422557087,
+      "inode": 139308706,
+      "sha256": "c33fa216deb05e8bd8da8de812f12ac3a2f652a024db210b984d8fd327474d36"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/packaged_era_commit.json",
+      "new": "outputs/provenance/unet_studio_reference/packaged_era_commit.json",
+      "size_bytes": 167,
+      "mtime_ns": 1792619857746455803,
+      "inode": 139308549,
+      "sha256": "aaa4d9bd00111edebd131b5f00f72e1817b9a29969e83b6113796dc2d1d79519"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/packaged_era_evaluate.cpp",
+      "new": "outputs/provenance/unet_studio_reference/packaged_era_evaluate.cpp",
+      "size_bytes": 27177,
+      "mtime_ns": 1792619857231399695,
+      "inode": 139308545,
+      "sha256": "544e1b1f1340b22574bf022687dc75a4b3fcfc0df0e52d075337f8d5b093285f"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/packaged_era_evaluate.hpp",
+      "new": "outputs/provenance/unet_studio_reference/packaged_era_evaluate.hpp",
+      "size_bytes": 1848,
+      "mtime_ns": 1792619857445946215,
+      "inode": 139308546,
+      "sha256": "c3e19ca3837fb980a9a518b0310929bedeb75539c4b1094de2ee22ca1b5fbda2"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/packaged_era_main.cpp",
+      "new": "outputs/provenance/unet_studio_reference/packaged_era_main.cpp",
+      "size_bytes": 7054,
+      "mtime_ns": 1792619857072706021,
+      "inode": 139308544,
+      "sha256": "259295249843bc438ce4504ab3068bfa98853ff8af402104462db89b6460a19c"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/packaged_era_mainwindow_evaluation.cpp",
+      "new": "outputs/provenance/unet_studio_reference/packaged_era_mainwindow_evaluation.cpp",
+      "size_bytes": 18061,
+      "mtime_ns": 1792619857601178964,
+      "inode": 139308547,
+      "sha256": "3d5264e226fc744d8273a946547bdb60b05c437352ac0949b256be4fcf987313"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/packaged_era_train.cpp",
+      "new": "outputs/provenance/unet_studio_reference/packaged_era_train.cpp",
+      "size_bytes": 31342,
+      "mtime_ns": 1792619857745991403,
+      "inode": 139308548,
+      "sha256": "634ff5d72765fa79d79e7769ed166a9b182e57f0c9943f94471c327135b9ae70"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/release_assets.json",
+      "new": "outputs/provenance/unet_studio_reference/release_assets.json",
+      "size_bytes": 1901,
+      "mtime_ns": 1792619810617677509,
+      "inode": 139308215,
+      "sha256": "d71dd008d57c821fd7e6dc9c7d419a8d5bca534d92e6c847482031512e24678d"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/rhesus_model.json",
+      "new": "outputs/provenance/unet_studio_reference/rhesus_model.json",
+      "size_bytes": 562,
+      "mtime_ns": 1792619943721702195,
+      "inode": 139308757,
+      "sha256": "3c77541d2c890c524c58ba9c87e2d5db9b0afcf031ff004f94e4583c49f09bfe"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/rhesus_model_history.json",
+      "new": "outputs/provenance/unet_studio_reference/rhesus_model_history.json",
+      "size_bytes": 23727,
+      "mtime_ns": 1792619928392231110,
+      "inode": 139308741,
+      "sha256": "5f75ad7f781ae138544dc1d6e16c01120e75089a476a96922e677d8c6d0bdd95"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/ubuntu2204.Dockerfile",
+      "new": "outputs/provenance/unet_studio_reference/ubuntu2204.Dockerfile",
+      "size_bytes": 1324,
+      "mtime_ns": 1792620706889072283,
+      "inode": 139352669,
+      "sha256": "9c6f91d51deab7bd2b7fc9307749453d437dd04d80c7c9b1f123baf8c9ea917c"
+    },
+    {
+      "old": "t1_segmentation/upstream_reference/unet.hpp",
+      "new": "outputs/provenance/unet_studio_reference/unet.hpp",
+      "size_bytes": 2100,
+      "mtime_ns": 1792619810398663850,
+      "inode": 139308212,
+      "sha256": "24f59bf48f28c675c895e2cf02e3f629db32823519e11c36657013a79f7c6fe2"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/rhesus.t1w.seg5.net.gz",
+      "new": "inputs/models/unet_studio/rhesus.t1w.seg5.net.gz",
+      "size_bytes": 5475867,
+      "mtime_ns": 1792619943705979314,
+      "inode": 139308756,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtCore.framework/QtCore",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtCore.framework/QtCore",
+      "size_bytes": 12008256,
+      "mtime_ns": 1792619853721565970,
+      "inode": 139308503,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Resources/Info.plist",
+      "size_bytes": 764,
+      "mtime_ns": 1792619853491157909,
+      "inode": 139308491,
+      "sha256": "975b83c1dd6170d773d36bfd78d364e5af93f835bf391f246b9699620efea6dc"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619853491066203,
+      "inode": 139308490,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/A/QtCore",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/A/QtCore",
+      "size_bytes": 12008256,
+      "mtime_ns": 1792619853563177787,
+      "inode": 139308497,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/A/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/A/Resources/Info.plist",
+      "size_bytes": 764,
+      "mtime_ns": 1792619853491490356,
+      "inode": 139308496,
+      "sha256": "975b83c1dd6170d773d36bfd78d364e5af93f835bf391f246b9699620efea6dc"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619853491397859,
+      "inode": 139308495,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/Current/QtCore",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/Current/QtCore",
+      "size_bytes": 12008256,
+      "mtime_ns": 1792619853659363758,
+      "inode": 139308502,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/Current/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/Current/Resources/Info.plist",
+      "size_bytes": 764,
+      "mtime_ns": 1792619853564470784,
+      "inode": 139308501,
+      "sha256": "975b83c1dd6170d773d36bfd78d364e5af93f835bf391f246b9699620efea6dc"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtCore.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619853564375038,
+      "inode": 139308500,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/QtDBus",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/QtDBus",
+      "size_bytes": 1439088,
+      "mtime_ns": 1792619853490587220,
+      "inode": 139308487,
+      "sha256": "73b67db21c95467a3e374598d0e018ead9589312bdc83387caedab6e8fd1ce65"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Resources/Info.plist",
+      "size_bytes": 764,
+      "mtime_ns": 1792619853468194067,
+      "inode": 139308475,
+      "sha256": "c785e25eb47a3867514cbae4b2ea8c188ad9d54cdf946a6f2a630fd904cbdb3f"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619853468089737,
+      "inode": 139308474,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/A/QtDBus",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/A/QtDBus",
+      "size_bytes": 1439088,
+      "mtime_ns": 1792619853475807849,
+      "inode": 139308481,
+      "sha256": "73b67db21c95467a3e374598d0e018ead9589312bdc83387caedab6e8fd1ce65"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/A/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/A/Resources/Info.plist",
+      "size_bytes": 764,
+      "mtime_ns": 1792619853468533138,
+      "inode": 139308480,
+      "sha256": "c785e25eb47a3867514cbae4b2ea8c188ad9d54cdf946a6f2a630fd904cbdb3f"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619853468444433,
+      "inode": 139308479,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/Current/QtDBus",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/Current/QtDBus",
+      "size_bytes": 1439088,
+      "mtime_ns": 1792619853482373541,
+      "inode": 139308486,
+      "sha256": "73b67db21c95467a3e374598d0e018ead9589312bdc83387caedab6e8fd1ce65"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/Current/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/Current/Resources/Info.plist",
+      "size_bytes": 764,
+      "mtime_ns": 1792619853476491950,
+      "inode": 139308485,
+      "sha256": "c785e25eb47a3867514cbae4b2ea8c188ad9d54cdf946a6f2a630fd904cbdb3f"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtDBus.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619853476384412,
+      "inode": 139308484,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtGui.framework/QtGui",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtGui.framework/QtGui",
+      "size_bytes": 17684480,
+      "mtime_ns": 1792619853467535256,
+      "inode": 139308471,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Resources/Info.plist",
+      "size_bytes": 762,
+      "mtime_ns": 1792619853122226152,
+      "inode": 139308459,
+      "sha256": "2330a7703e18c010afecf8b5392df6edb52aa4c7c649f9e39958a177a06aaae8"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619853122137363,
+      "inode": 139308458,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/A/QtGui",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/A/QtGui",
+      "size_bytes": 17684480,
+      "mtime_ns": 1792619853247148518,
+      "inode": 139308465,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/A/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/A/Resources/Info.plist",
+      "size_bytes": 762,
+      "mtime_ns": 1792619853122572390,
+      "inode": 139308464,
+      "sha256": "2330a7703e18c010afecf8b5392df6edb52aa4c7c649f9e39958a177a06aaae8"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619853122478935,
+      "inode": 139308463,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/Current/QtGui",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/Current/QtGui",
+      "size_bytes": 17684480,
+      "mtime_ns": 1792619853347337728,
+      "inode": 139308470,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/Current/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/Current/Resources/Info.plist",
+      "size_bytes": 762,
+      "mtime_ns": 1792619853247800121,
+      "inode": 139308469,
+      "sha256": "2330a7703e18c010afecf8b5392df6edb52aa4c7c649f9e39958a177a06aaae8"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtGui.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619853247689541,
+      "inode": 139308468,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/QtSvg",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/QtSvg",
+      "size_bytes": 1036528,
+      "mtime_ns": 1792619854887695800,
+      "inode": 139308524,
+      "sha256": "26fbf798b52639ceb8d6d7b5450d0c72d6184d22d98e4f6fe925c9460fa25fa7"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Resources/Info.plist",
+      "size_bytes": 762,
+      "mtime_ns": 1792619854888440317,
+      "inode": 139308527,
+      "sha256": "fcee30f2947d75d9d8656448cf72b98c6581aa3795c754398fa1cde420b901bd"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619854888284280,
+      "inode": 139308526,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/A/QtSvg",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/A/QtSvg",
+      "size_bytes": 1036528,
+      "mtime_ns": 1792619854892521719,
+      "inode": 139308530,
+      "sha256": "26fbf798b52639ceb8d6d7b5450d0c72d6184d22d98e4f6fe925c9460fa25fa7"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/A/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/A/Resources/Info.plist",
+      "size_bytes": 762,
+      "mtime_ns": 1792619854893115615,
+      "inode": 139308533,
+      "sha256": "fcee30f2947d75d9d8656448cf72b98c6581aa3795c754398fa1cde420b901bd"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619854893006911,
+      "inode": 139308532,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/Current/QtSvg",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/Current/QtSvg",
+      "size_bytes": 1036528,
+      "mtime_ns": 1792619854898110820,
+      "inode": 139308535,
+      "sha256": "26fbf798b52639ceb8d6d7b5450d0c72d6184d22d98e4f6fe925c9460fa25fa7"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/Current/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/Current/Resources/Info.plist",
+      "size_bytes": 762,
+      "mtime_ns": 1792619854898688175,
+      "inode": 139308538,
+      "sha256": "fcee30f2947d75d9d8656448cf72b98c6581aa3795c754398fa1cde420b901bd"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtSvg.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619854898580138,
+      "inode": 139308537,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/QtWidgets",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/QtWidgets",
+      "size_bytes": 13009408,
+      "mtime_ns": 1792619854880319052,
+      "inode": 139308521,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Resources/Info.plist",
+      "size_bytes": 770,
+      "mtime_ns": 1792619854639758336,
+      "inode": 139308509,
+      "sha256": "5b31b5d831947a0cb376082958f40f178c7e121ed367231cbb7a87ffb773cad5"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619854639630590,
+      "inode": 139308508,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/A/QtWidgets",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/A/QtWidgets",
+      "size_bytes": 13009408,
+      "mtime_ns": 1792619854723719432,
+      "inode": 139308515,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/A/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/A/Resources/Info.plist",
+      "size_bytes": 770,
+      "mtime_ns": 1792619854640125782,
+      "inode": 139308514,
+      "sha256": "5b31b5d831947a0cb376082958f40f178c7e121ed367231cbb7a87ffb773cad5"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/A/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619854640028368,
+      "inode": 139308513,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/Current/QtWidgets",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/Current/QtWidgets",
+      "size_bytes": 13009408,
+      "mtime_ns": 1792619854807144505,
+      "inode": 139308520,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/Current/Resources/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/Current/Resources/Info.plist",
+      "size_bytes": 770,
+      "mtime_ns": 1792619854725731614,
+      "inode": 139308519,
+      "sha256": "5b31b5d831947a0cb376082958f40f178c7e121ed367231cbb7a87ffb773cad5"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "new": "tools/unet_studio.app/Contents/Frameworks/QtWidgets.framework/Versions/Current/Resources/PrivacyInfo.xcprivacy",
+      "size_bytes": 343,
+      "mtime_ns": 1792619854725218089,
+      "inode": 139308518,
+      "sha256": "089a52a2b22d99aa7fbb15637c43b9fe8df14993924caf09fe9505a5c682cb9c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/libc10.dylib",
+      "new": "tools/unet_studio.app/Contents/Frameworks/libc10.dylib",
+      "size_bytes": 552304,
+      "mtime_ns": 1792619854639222896,
+      "inode": 139308505,
+      "sha256": "b32b998211f231aeddb071db28bc2aaff187de63c733afad13079903b73bfb2f"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/libtorch.dylib",
+      "new": "tools/unet_studio.app/Contents/Frameworks/libtorch.dylib",
+      "size_bytes": 16720,
+      "mtime_ns": 1792619853121936328,
+      "inode": 139308455,
+      "sha256": "b611ad478b014968ed91c4d188277e711d5b21d0e3ed3fc2e2e105bcc7d8d587"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Frameworks/libtorch_cpu.dylib",
+      "new": "tools/unet_studio.app/Contents/Frameworks/libtorch_cpu.dylib",
+      "size_bytes": 168976944,
+      "mtime_ns": 1792619854634786089,
+      "inode": 139308504,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Info.plist",
+      "new": "tools/unet_studio.app/Contents/Info.plist",
+      "size_bytes": 981,
+      "mtime_ns": 1792619854898793214,
+      "inode": 139308539,
+      "sha256": "42df8beaf3ee35db7b5a4c7c0f6aad935d3a66f7fdf091c510d84d8152e9b5b6"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/brain.t1w.seg5.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/brain.t1w.seg5.net.gz",
+      "size_bytes": 5466331,
+      "mtime_ns": 1792619852817025515,
+      "inode": 139308415,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/brain.t1w.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/brain.t1w.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852928199433,
+      "inode": 139308427,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/brain.t2w.seg5.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/brain.t2w.seg5.net.gz",
+      "size_bytes": 5474247,
+      "mtime_ns": 1792619852997392532,
+      "inode": 139308433,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t1w.gbm.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t1w.gbm.net.gz",
+      "size_bytes": 5505559,
+      "mtime_ns": 1792619852840972615,
+      "inode": 139308416,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t1w.gbm.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t1w.gbm.txt",
+      "size_bytes": 106,
+      "mtime_ns": 1792619852800408498,
+      "inode": 139308414,
+      "sha256": "3dcedd1d0a6bc851c68aee94e4ac8f48ff200339d55d79641673086f1a417813"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t1w.seg5.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t1w.seg5.net.gz",
+      "size_bytes": 5468746,
+      "mtime_ns": 1792619853064551910,
+      "inode": 139308438,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t1w.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t1w.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852863956040,
+      "inode": 139308419,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t1w.stroke.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t1w.stroke.net.gz",
+      "size_bytes": 5511936,
+      "mtime_ns": 1792619852926483908,
+      "inode": 139308424,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t1wgd.gbm.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t1wgd.gbm.net.gz",
+      "size_bytes": 5505321,
+      "mtime_ns": 1792619852952420982,
+      "inode": 139308429,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t1wgd.gbm.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t1wgd.gbm.txt",
+      "size_bytes": 106,
+      "mtime_ns": 1792619852954472454,
+      "inode": 139308430,
+      "sha256": "3dcedd1d0a6bc851c68aee94e4ac8f48ff200339d55d79641673086f1a417813"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t2flair.gbm.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t2flair.gbm.net.gz",
+      "size_bytes": 5506513,
+      "mtime_ns": 1792619853087327133,
+      "inode": 139308439,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t2flair.gbm.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t2flair.gbm.txt",
+      "size_bytes": 106,
+      "mtime_ns": 1792619852928001356,
+      "inode": 139308425,
+      "sha256": "3dcedd1d0a6bc851c68aee94e4ac8f48ff200339d55d79641673086f1a417813"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t2flair.seg5.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t2flair.seg5.net.gz",
+      "size_bytes": 5471987,
+      "mtime_ns": 1792619853038869285,
+      "inode": 139308437,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t2flair.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t2flair.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852928289513,
+      "inode": 139308428,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t2w.seg5.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t2w.seg5.net.gz",
+      "size_bytes": 5472948,
+      "mtime_ns": 1792619852879382097,
+      "inode": 139308420,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/human.t2w.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/human.t2w.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852999101599,
+      "inode": 139308434,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/marmoset.t1w.seg5.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/marmoset.t1w.seg5.net.gz",
+      "size_bytes": 5475505,
+      "mtime_ns": 1792619852862036897,
+      "inode": 139308417,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/marmoset.t1w.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/marmoset.t1w.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852981338621,
+      "inode": 139308432,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/marmoset.t2w.seg5.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/marmoset.t2w.seg5.net.gz",
+      "size_bytes": 5477608,
+      "mtime_ns": 1792619852979903045,
+      "inode": 139308431,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/marmoset.t2w.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/marmoset.t2w.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852863835127,
+      "inode": 139308418,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/mouse.t2w.seg5.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/mouse.t2w.seg5.net.gz",
+      "size_bytes": 5476472,
+      "mtime_ns": 1792619852905073513,
+      "inode": 139308422,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/mouse.t2w.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/mouse.t2w.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852906706166,
+      "inode": 139308423,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/rat.t2w.seg5.net.gz",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/rat.t2w.seg5.net.gz",
+      "size_bytes": 5474874,
+      "mtime_ns": 1792619853017018113,
+      "inode": 139308436,
+      "sha256": null
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/rat.t2w.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/rat.t2w.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852999198971,
+      "inode": 139308435,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/rhesus.t1w.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/rhesus.t1w.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852880979501,
+      "inode": 139308421,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/network/rhesus.t2w.seg5.txt",
+      "new": "tools/unet_studio.app/Contents/MacOS/network/rhesus.t2w.seg5.txt",
+      "size_bytes": 63,
+      "mtime_ns": 1792619852928109019,
+      "inode": 139308426,
+      "sha256": "204f38f8868bcf8d1e086ba868e451c481974cb0a5f08f236e7d11d702ad5d60"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/MacOS/unet_studio",
+      "new": "tools/unet_studio.app/Contents/MacOS/unet_studio",
+      "size_bytes": 1129192,
+      "mtime_ns": 1792619852799854975,
+      "inode": 139308412,
+      "sha256": "364f44a664991ee4724d035bd9fe6a8b79bf114b6707f7e6b2859c53e70db9a5"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/PlugIns/iconengines/libqsvgicon.dylib",
+      "new": "tools/unet_studio.app/Contents/PlugIns/iconengines/libqsvgicon.dylib",
+      "size_bytes": 225632,
+      "mtime_ns": 1792619853107046753,
+      "inode": 139308446,
+      "sha256": "f32196894909c909130ba1f26a973ea7e742d47b0c1da50e3ec1a81962bfe83c"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/PlugIns/imageformats/libqgif.dylib",
+      "new": "tools/unet_studio.app/Contents/PlugIns/imageformats/libqgif.dylib",
+      "size_bytes": 189040,
+      "mtime_ns": 1792619853107965638,
+      "inode": 139308448,
+      "sha256": "ae86036561ddd1b9bd1731ad1a202c984486678b7d4719a0b2e638ec3b841e77"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/PlugIns/imageformats/libqico.dylib",
+      "new": "tools/unet_studio.app/Contents/PlugIns/imageformats/libqico.dylib",
+      "size_bytes": 190976,
+      "mtime_ns": 1792619853109699329,
+      "inode": 139308449,
+      "sha256": "2a66b1e3d48dc264f51616fad8578f938706202d82b8e3d49f0bd462e33c2e43"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/PlugIns/imageformats/libqjpeg.dylib",
+      "new": "tools/unet_studio.app/Contents/PlugIns/imageformats/libqjpeg.dylib",
+      "size_bytes": 1183600,
+      "mtime_ns": 1792619853117710806,
+      "inode": 139308450,
+      "sha256": "f5005114d67b0f4d71b2ae2977cebe631f70425311e56c5d9ae76652e452a9b6"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/PlugIns/platforms/libqcocoa.dylib",
+      "new": "tools/unet_studio.app/Contents/PlugIns/platforms/libqcocoa.dylib",
+      "size_bytes": 1902496,
+      "mtime_ns": 1792619853102508782,
+      "inode": 139308442,
+      "sha256": "5d6d35e42d6687690c884cdcc965199e196d513ecadba5abb192a1556e2389c1"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/PlugIns/styles/libqmacstyle.dylib",
+      "new": "tools/unet_studio.app/Contents/PlugIns/styles/libqmacstyle.dylib",
+      "size_bytes": 511360,
+      "mtime_ns": 1792619853106021121,
+      "inode": 139308444,
+      "sha256": "c0b98226798c563ec77d303f360602ab70daf3cfcdc17c033aac3f3316d574b3"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Resources/qt.conf",
+      "new": "tools/unet_studio.app/Contents/Resources/qt.conf",
+      "size_bytes": 77,
+      "mtime_ns": 1792619853118127083,
+      "inode": 139308452,
+      "sha256": "7da2de3426c478dd95719705312f245057cc455cee936fadad56a01dfca5ab6d"
+    },
+    {
+      "old": "t1_segmentation/tools/unet_studio.app/Contents/Resources/unet-studio.icns",
+      "new": "tools/unet_studio.app/Contents/Resources/unet-studio.icns",
+      "size_bytes": 443904,
+      "mtime_ns": 1792619853121391764,
+      "inode": 139308453,
+      "sha256": "4dcc64bbacc73e1b0be4b20449f46e6d80560f16edbc9e3408bd1920d9184846"
+    },
+    {
+      "old": "t1_segmentation/mono_execution.log",
+      "new": "outputs/segmentation/mono_execution.log",
+      "size_bytes": 0,
+      "mtime_ns": 1792620059099748531,
+      "inode": 139314562,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old": "t1_segmentation/preflight.json",
+      "new": "outputs/segmentation/preflight.json",
+      "size_bytes": 1829,
+      "mtime_ns": 1792620040834120594,
+      "inode": 139314553,
+      "sha256": "2b325d2420b17ebaa6cfe36955f980e0c5058f0ed7f9483d2550aa27e56767b2"
+    },
+    {
+      "old": "activate-fsl.sh",
+      "new": "scripts/activate-fsl.sh",
+      "size_bytes": 254,
+      "mtime_ns": 1790973413350944150,
+      "inode": 134250642,
+      "sha256": "b7dbaacf88b244c9179ab6b0fc61080a272c6b44847bd30614b01a85a9e37c17"
+    },
+    {
+      "old": "view-data.command",
+      "new": "scripts/view-data.command",
+      "size_bytes": 467,
+      "mtime_ns": 1790974461356233712,
+      "inode": 134250643,
+      "sha256": "556bb7e8afa3e82c8d5d0b8481f8599d8f6fc497a7339c32238fd9500d4276e3"
+    }
+  ]
+}

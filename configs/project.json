@@ -1,0 +1,8 @@
+{
+  "project": "capstone-mri",
+  "inputs": "inputs",
+  "outputs": "outputs",
+  "baseline_subject": "Mono20221220_Dec_78dir",
+  "supplied_bundle_status": "Preprocessed scans and supplied derivatives retained together as baseline inputs",
+  "heavy_execution": "Compute Canada / Alliance Slurm compute nodes only"
+}
