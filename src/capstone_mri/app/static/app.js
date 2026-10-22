@@ -2,7 +2,8 @@
 const $ = id => document.getElementById(id);
 const token = document.querySelector('meta[name=session-token]').content;
 let active = null, browseTarget = null, browsePath = '', browseParents = [], lastRecipe = null;
-let camera = {yaw:-60,pitch:25,zoom:1,line_width:1.5,show_slices:true};
+function defaultCamera(){return {yaw:-60,pitch:25,zoom:1,line_width:1.5,show_slices:true,show_brain:true,show_masks:true,brain_opacity:.2,slice_opacity:.35,mask_opacities:{}};}
+let camera = defaultCamera();
 let generation = 0;
 let displayedResult = null;
 let atlasChoices = new Map();
@@ -14,6 +15,32 @@ async function api(path, data) {
 function message(s) {$('jobStatus').textContent=s;}
 function report(e) {message('Could not complete: '+e.message);}
 function stale() {generation++;displayedResult=null;$('previewState').textContent='Settings changed · Preview again';}
+function syncViewControls(){
+  $('showSlices').checked=camera.show_slices;
+  $('showBrain').checked=camera.show_brain;$('showMasks').checked=camera.show_masks;
+  $('brainOpacity').value=camera.brain_opacity;$('sliceOpacity').value=camera.slice_opacity;
+  $('lineWidth').value=camera.line_width;
+  syncMaskLayers();
+}
+function syncMaskLayers(override=null){
+  const names=new Map();
+  if(override){for(const [name,spec] of Object.entries(override))names.set(name,spec.derived_from?.label? .55:.05);}
+  else{
+    for(const node of document.querySelectorAll('.region')){const name=node.querySelector('.region-name').value.trim();if(name)names.set(name,.05);}
+    for(const id of ['pairA','pairB']){const choice=atlasChoices.get($(id).value);if(choice)names.set(choice.region+' / label '+choice.label,.55);}
+  }
+  $('maskLayers').replaceChildren();camera.mask_opacities??={};
+  for(const [name,initial] of names){
+    const row=document.createElement('div');row.className='mask-layer';
+    const label=document.createElement('label');label.textContent=name;
+    const slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=1;slider.step=.05;
+    slider.setAttribute('aria-label','Opacity '+name);slider.value=camera.mask_opacities[name]??initial;
+    const output=document.createElement('span');output.className='opacity-value';output.textContent=Math.round(Number(slider.value)*100)+'%';
+    slider.oninput=()=>{output.textContent=Math.round(Number(slider.value)*100)+'%';};
+    slider.onchange=()=>{camera.mask_opacities[name]=Number(slider.value);updateCamera();};
+    row.append(label,slider,output);$('maskLayers').append(row);
+  }
+}
 function options() {
   atlasChoices = new Map();
   const rows = [...document.querySelectorAll('.region')];
@@ -40,7 +67,7 @@ function options() {
     }
     $(id).value=old;
   }
-  $('atlasNameNotice').hidden=!named;
+  $('atlasNameNotice').hidden=!named;syncMaskLayers();
 }
 function addRegion(name='', spec={}, rule='none') {
   const node=$('regionTemplate').content.firstElementChild.cloneNode(true);
@@ -81,10 +108,12 @@ function recipe() {
   }
   for(const key of ['min_length','max_length','min_tortuosity','max_tortuosity']) if($(key).value!=='') selection[key]=Number($(key).value);
   return {version:1,name:$('name').value,tractogram:$('tractogram').value,reference:$('reference').value,space:$('space').value,
-    alignment_confirmed:$('aligned').checked,regions,selection,density:$('density').checked,preview:previewSettings};
+    alignment_confirmed:$('aligned').checked,brain_mask:$('brainMask').value||undefined,regions,selection,density:$('density').checked,preview:{...previewSettings,camera}};
 }
 function populate(r) {
   for(const key of ['name','tractogram','reference','space']) $(key).value=r[key]||'';
+  $('brainMask').value=r.brain_mask||'';
+  camera={...defaultCamera(),...(r.preview?.camera||{})};
   $('aligned').checked=r.alignment_confirmed===true; $('density').checked=!!r.density;
   previewSettings=r.preview||{sample_size:2000,seed:0}; $('regions').replaceChildren();
   const s=r.selection||{};
@@ -93,7 +122,7 @@ function populate(r) {
   ['pairA','pairB'].forEach((id,i)=>{const name=s.pair?.[i]||'';const derived=r.regions?.[name]?.derived_from;$(id).value=derived?JSON.stringify([derived.region,derived.label]):name;});
   $('mode').value=s.mode||'endpoints';
   for(const key of ['min_length','max_length','min_tortuosity','max_tortuosity']) $(key).value=s[key]??'';
-  stale();message('Recipe loaded. Validate the inputs before running.');
+  syncViewControls();stale();message('Recipe loaded. Validate the inputs before running.');
 }
 async function openBrowser(target) {browseTarget=target;browseParents=[];await listFiles('');$('browser').showModal();}
 async function listFiles(path) {
@@ -105,7 +134,7 @@ async function listFiles(path) {
   }
 }
 function artifact(id,name) {return `/api/artifacts/${id}/${name}`;}
-function busy(value) {for(const id of ['validate','preview','run','compare']) $(id).disabled=value;$('cancel').hidden=!value;}
+function busy(value) {for(const id of ['validate','preview','run','compare']) $(id).disabled=value;document.querySelectorAll('.camera-controls button,.camera-controls input,.slice-controls input,.layer-controls input').forEach(n=>n.disabled=value);$('cancel').hidden=!value;}
 async function start(kind,payload,resultContext=null) {
   if(active) throw Error('A job is already running.');
   const job=await api('/api/jobs/'+kind,payload);active={id:job.id,kind,generation,resultContext};busy(true);message('Starting '+kind+'…');await refresh();
@@ -131,13 +160,14 @@ async function showRun(id, summary=null) {
     return;
   }
   const resultRecipe=await api('/api/runs/'+id+'/preview-recipe');
+  if(!resultRecipe.brain_mask && $('reference').value===resultRecipe.reference && $('space').value===resultRecipe.space && $('brainMask').value) resultRecipe.brain_mask=$('brainMask').value;
   const context={id,retained:count,examined:total};
   $('previewImage').hidden=true;$('previewImage').removeAttribute('src');$('empty').hidden=false;
   $('empty').querySelector('.empty-icon').textContent='⌁';
   $('empty').querySelector('h3').textContent='Preparing selected result';
   $('empty').querySelector('p').textContent=`${count} matching streamlines selected from ${total} input routes.`;
   $('previewState').textContent='Loading saved result';
-  displayedResult={recipe:resultRecipe,context,generation};
+  displayedResult={recipe:resultRecipe,context,generation};syncMaskLayers(resultRecipe.regions);
   message(`Run complete: ${count} retained / ${total} examined. Preparing the selected-result preview…`);
   await start('preview',{recipe:resultRecipe,camera},context);
 }
@@ -156,6 +186,7 @@ async function poll() {
           $('previewState').textContent=done.generation===generation?(ctx?'Selected result · '+ctx.id.slice(0,8):'Sample preview'):'Settings changed · Preview again';
           $('sampleInfo').textContent=ctx?`${result.retained_sampled} displayed / ${ctx.retained} selected from ${ctx.examined} input routes · Saved result ${ctx.id.slice(0,8)}`:`${result.retained_sampled} retained / ${result.sampled} sampled · ${result.display_points} displayed points · Not full-run counts`;
           if(ctx) message(`Run complete: ${ctx.retained} retained / ${ctx.examined} examined. Showing the selected result.`);
+          $('surfaceInfo').textContent=result.surface_notice||'';
           result.shape.forEach((n,i)=>{const input=$(['sliceX','sliceY','sliceZ'][i]);input.max=n-1;if(result.slices) input.value=result.slices[i];});
         } else if(done.kind==='compare') showComparison(result);
         else if(done.kind==='validate') message('Inputs validated. '+result.notice);
@@ -215,8 +246,14 @@ function updateCamera() {if($('previewImage').hidden) return;preview(true).catch
 for(const b of document.querySelectorAll('[data-preset]')) b.onclick=()=>{const p={axial:[0,85],coronal:[-90,0],sagittal:[0,0]}[b.dataset.preset];[camera.yaw,camera.pitch]=p;updateCamera();};
 $('rotateLeft').onclick=()=>{camera.yaw-=20;updateCamera();};$('rotateRight').onclick=()=>{camera.yaw+=20;updateCamera();};
 $('zoomIn').onclick=()=>{camera.zoom=Math.min(3,camera.zoom*1.2);updateCamera();};$('zoomOut').onclick=()=>{camera.zoom=Math.max(.5,camera.zoom/1.2);updateCamera();};
-$('resetCamera').onclick=()=>{camera={yaw:-60,pitch:25,zoom:1,line_width:1.5,show_slices:true};$('lineWidth').value=1.5;$('showSlices').checked=true;updateCamera();};
+$('resetCamera').onclick=()=>{camera=defaultCamera();syncViewControls();if(displayedResult)syncMaskLayers(displayedResult.recipe.regions);updateCamera();};
+$('view3D').onclick=()=>{camera.yaw=-60;camera.pitch=25;camera.show_brain=true;$('showBrain').checked=true;updateCamera();};
 $('lineWidth').onchange=()=>{camera.line_width=Number($('lineWidth').value);updateCamera();};$('showSlices').onchange=()=>{camera.show_slices=$('showSlices').checked;updateCamera();};
+$('showBrain').onchange=()=>{camera.show_brain=$('showBrain').checked;updateCamera();};
+$('showMasks').onchange=()=>{camera.show_masks=$('showMasks').checked;updateCamera();};
+$('brainOpacity').onchange=()=>{camera.brain_opacity=Number($('brainOpacity').value);updateCamera();};
+$('sliceOpacity').onchange=()=>{camera.slice_opacity=Number($('sliceOpacity').value);updateCamera();};
+for(const id of ['pairA','pairB'])$(id).addEventListener('change',()=>syncMaskLayers());
 ['sliceX','sliceY','sliceZ'].forEach((id,i)=>$(id).onchange=()=>{camera['slice_'+'xyz'[i]]=Number($(id).value);updateCamera();});
 $('regions').addEventListener('change',stale);document.querySelector('.builder').addEventListener('input',stale);
 setInterval(poll,1000);refresh().catch(report);

@@ -37,7 +37,7 @@ These commands do not run analysis, open viewers, install dependencies, connect 
 
 ## Tract experiment app
 
-The feature branch adds a local browser interface with FURY image previews, region/mask filtering, saved recipes, density maps and comparisons. See [the application guide](docs/TRACT_APP.md) for its separate environment and launch command. No full-subject benchmark or anatomical validation has been performed.
+The feature branch adds a local browser interface with FURY image previews, optional 3D brain and mask surfaces with opacity controls, region/mask filtering, saved recipes, density maps and comparisons. See [the application guide](docs/TRACT_APP.md) for its separate environment and launch command. No full-subject benchmark or anatomical validation has been performed.
 
 ## Implementation status
 

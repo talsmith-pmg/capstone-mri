@@ -17,6 +17,8 @@ def resolve_recipe(value, base):
         if not r.get(key):
             raise ValueError('Missing ' + key)
         r[key] = str((Path(base) / r[key]).expanduser().resolve())
+    if r.get('brain_mask'):
+        r['brain_mask'] = str((Path(base) / r['brain_mask']).expanduser().resolve())
     regions = r.setdefault('regions', {})
     if len(regions) > 16:
         raise ValueError('At most 16 active regions are supported')

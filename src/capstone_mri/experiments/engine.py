@@ -69,6 +69,8 @@ def prepare(recipe, control):
     for name, spec in recipe['regions'].items():
         control.check('Loading region ' + name)
         masks[name] = region_mask(spec, ref)
+    if recipe.get('brain_mask'):
+        region_mask({'path': recipe['brain_mask']}, ref)
     tracks = load_tracks(recipe['tractogram'], ref)
     return ref, masks, tracks
 
@@ -114,6 +116,8 @@ def execute(recipe, directory, control=None):
     recipe = dict(recipe, output_dir=str(run.resolve()))
     atomic_json(run / 'recipe.json', recipe)
     unique_paths = {recipe['tractogram'], recipe['reference']} | {v['path'] for v in recipe['regions'].values()}
+    if recipe.get('brain_mask'):
+        unique_paths.add(recipe['brain_mask'])
     fingerprints = {p: fingerprint(p, control) for p in sorted(unique_paths)}
     counts = Counter(examined=0, retained=0, invalid=0, rejected=0)
     lengths, torts = Distribution(500), Distribution(10)
@@ -165,7 +169,7 @@ def sample(recipe, root, control):
     cache = Path(root) / 'sample-cache'
     cache.mkdir(exist_ok=True)
     fp = fingerprint(recipe['tractogram'], control)
-    key = hashlib.sha256(json.dumps([fp, recipe['preview']], sort_keys=True).encode()).hexdigest()
+    key = hashlib.sha256(json.dumps([fp, {k: recipe['preview'][k] for k in ('sample_size', 'seed')}], sort_keys=True).encode()).hexdigest()
     target = cache / (key + '.npz')
     if target.exists():
         with np.load(target) as z:

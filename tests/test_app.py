@@ -37,6 +37,8 @@ class AppTests(unittest.TestCase):
         (self.root/'inputs'/'escape').symlink_to('/etc',target_is_directory=True)
         listing=self.client.get('/api/browse',params={'path':str(self.root/'inputs')}).json()
         self.assertNotIn('escape',[x['name'] for x in listing['entries']])
+        bad_brain=dict(self.r,brain_mask='/etc/passwd')
+        self.assertEqual(self.client.post('/api/jobs/select',json=bad_brain,headers=self.headers).status_code,400)
         r=dict(self.r,reference='/etc/passwd')
         self.assertEqual(self.client.post('/api/jobs/select',json=r,headers=self.headers).status_code,400)
         self.assertEqual(self.client.get('/api/artifacts/bad/status.json').status_code,404)

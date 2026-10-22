@@ -54,6 +54,36 @@ def image_slices(data, affine, slices, **options):
     return obj
 
 
+def mask_surface(mask, affine, color, opacity):
+    """Bounded display-only voxel pooling; never alters scientific masks."""
+    from fury import actor
+    if not np.isfinite(opacity) or not 0 <= opacity <= 1:
+        raise ValueError('Opacity must be between 0 and 1')
+    if opacity == 0 or not np.any(mask):
+        return None
+    step = max(1, int(np.ceil(max(mask.shape) / 80)))
+    shape = np.asarray(mask.shape)
+    padded_shape = ((shape + step - 1) // step) * step
+    padded = np.pad(mask, [(0, int(b-a)) for a,b in zip(shape, padded_shape)])
+    sx,sy,sz = padded_shape // step
+    pooled = padded.reshape(sx,step,sy,step,sz,step).any(axis=(1,3,5))
+    data = np.pad(pooled.astype(np.uint8), 1)
+    scale = np.diag([step, step, step, 1.]).astype(float)
+    scale[:3,3] = -step - .5  # voxel-mesh corners to NIfTI voxel-centre coordinates
+    obj = actor.contour_from_roi(data, affine=affine @ scale, color=color, opacity=opacity)
+    for child in obj.children:
+        child.material.depth_write = False
+        child.material.side = 'both'
+    return obj
+
+
+def opacity_value(camera, key, default):
+    value = float(camera.get(key, default))
+    if not np.isfinite(value) or not 0 <= value <= 1:
+        raise ValueError('Opacity must be between 0 and 1')
+    return value
+
+
 def render(recipe, camera, directory, control):
     from fury import actor, window
     from pygfx import PerspectiveCamera
@@ -75,20 +105,36 @@ def render(recipe, camera, directory, control):
     if display:
         scene.add(streamline_actor(display, camera.get('line_width', 1.5)))
     slices = None
+    brain_visible = False
+    from ..imaging import region_mask
+    if camera.get('show_brain', True) and recipe.get('brain_mask'):
+        control.check('Preparing 3D brain surface')
+        brain = region_mask({'path': recipe['brain_mask']}, ref)
+        mesh = mask_surface(brain, ref.affine, (.78, .82, .87), opacity_value(camera, 'brain_opacity', .18))
+        if mesh is not None:
+            scene.add(mesh)
+            brain_visible = True
     if camera.get('show_slices', True):
         control.check('Preparing MRI slice preview')
         data = np.asarray(ref.dataobj, dtype=np.float32)
         if not np.isfinite(data).all():
             raise ValueError('Reference contains nonfinite intensities')
         slices = tuple(int(np.clip(camera.get(axis, size // 2), 0, size - 1)) for axis, size in zip(('slice_x', 'slice_y', 'slice_z'), ref.shape))
-        scene.add(image_slices(data, ref.affine, slices, opacity=.6))
-        palette = [(1, .35, .25), (.3, .65, 1), (.95, .7, .2), (.7, .35, .9)]
-        for i, mask in enumerate(masks.values()):
-            control.check('Preparing region overlays', i)
-            # RGBA zero background prevents painting the entire slice black.
-            rgba = np.zeros((*ref.shape, 4), dtype=np.float32)
-            rgba[mask] = (*palette[i % len(palette)], .65)
-            scene.add(image_slices(rgba, ref.affine, slices, interpolation='nearest'))
+        scene.add(image_slices(data, ref.affine, slices, opacity=opacity_value(camera, 'slice_opacity', .35)))
+    mask_settings = camera.get('mask_opacities', {})
+    if not isinstance(mask_settings, dict):
+        raise ValueError('Mask opacities must be a named object')
+    palette = [(1, .35, .25), (.3, .65, 1), (.95, .7, .2), (.7, .35, .9)]
+    rendered_masks = {}
+    if camera.get('show_masks', True):
+        for i, (name, mask) in enumerate(masks.items()):
+            control.check('Preparing 3D mask surface', i)
+            default = .55 if recipe['regions'][name].get('derived_from') else .05
+            opacity = opacity_value(mask_settings, name, default)
+            mesh = mask_surface(mask, ref.affine, palette[i % len(palette)], opacity)
+            if mesh is not None:
+                scene.add(mesh)
+            rendered_masks[name] = opacity
     center = np.asarray(ref.affine @ np.r_[(np.asarray(ref.shape) - 1) / 2, 1])[:3]
     extent = max(np.asarray(ref.shape) * np.asarray(ref.header.get_zooms()[:3]))
     yaw, pitch = np.deg2rad([float(camera.get('yaw', -60)), float(np.clip(camera.get('pitch', 25), -85, 85))])
@@ -106,4 +152,6 @@ def render(recipe, camera, directory, control):
     return {'sampled': len(lines), 'valid_sampled': valid, 'retained_sampled': len(retained),
             'display_points': sum(map(len, display)), 'shape': list(ref.shape), 'slices': list(slices) if slices else None, 'renderer': 'FURY 2.0.0 offscreen',
             'color_mode': 'local_direction_ras_rgb',
+            'brain_surface': brain_visible, 'mask_opacities': rendered_masks,
+            'surface_notice': 'Simplified display surfaces only; input masks are unchanged.' if recipe.get('brain_mask') else 'Add a brain surface mask to show a 3D brain outline.',
             'notice': 'Sample preview only. Colours encode orientation, not signal flow. Full-run counts may differ.'}

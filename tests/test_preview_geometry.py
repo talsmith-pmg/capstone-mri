@@ -2,7 +2,7 @@
 import unittest
 try:
     import numpy as np
-    from capstone_mri.app.preview import streamline_actor, image_slices, direction_colors
+    from capstone_mri.app.preview import streamline_actor, image_slices, direction_colors, mask_surface
     import fury
 except ImportError as error:
     raise unittest.SkipTest('Install the app extra') from error
@@ -40,6 +40,27 @@ class PreviewGeometry(unittest.TestCase):
         colors=obj.geometry.colors.data
         np.testing.assert_allclose(colors[:3,:3],direction_colors(p))
         np.testing.assert_allclose(colors[4:,:3],direction_colors(p))
+
+    def test_mask_surface_world_coordinates_and_opacity(self):
+        m=np.zeros((10,12,8),bool);m[2:8,3:9,2:6]=True
+        affine=np.diag([-2.,1.,3.,1.]);affine[:3,3]=[20,-10,5]
+        obj=mask_surface(m,affine,(1,0,0),.25)
+        expected=np.array([[5.,-7.5,9.5],[17.,-1.5,21.5]])
+        np.testing.assert_allclose(obj.get_bounding_box(),expected)
+        self.assertAlmostEqual(obj.children[0].material.opacity,.25)
+        self.assertFalse(obj.children[0].material.depth_write)
+        self.assertIsNone(mask_surface(m,affine,(1,0,0),0))
+        with self.assertRaises(ValueError):mask_surface(m,affine,(1,0,0),2)
+
+    def test_pooled_surface_preserves_small_foreground(self):
+        m=np.zeros((161,5,5),bool);m[80,2,2]=True
+        original=m.copy()
+        obj=mask_surface(m,np.eye(4),(0,1,0),.5)
+        self.assertGreater(len(obj.children),0)
+        np.testing.assert_array_equal(m,original)
+        bounds=obj.get_bounding_box()
+        self.assertLessEqual(bounds[0,0],80)
+        self.assertGreaterEqual(bounds[1,0],80)
 
     def test_slice_indices_survive_reflected_translated_affine(self):
         affine=np.diag([-1.,2.,1.,1.]);affine[:3,3]=[110.,-109.,-39.5]

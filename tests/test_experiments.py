@@ -140,6 +140,23 @@ class Experiments(unittest.TestCase):
         self.assertEqual(snapshot['regions']['Cortex / label 1']['labels'],[1])
         self.assertEqual(snapshot['regions']['Cortex / label 2']['labels'],[2])
 
+    def test_brain_surface_mask_is_display_only_and_fingerprinted(self):
+        r=copy.deepcopy(self.recipe);r['brain_mask']=r['regions']['A']['path']
+        run,summary=self.run_recipe('brain_mask_run',r)
+        self.assertEqual(summary['counts']['retained'],2)
+        self.assertIn(r['brain_mask'],summary['fingerprints'])
+        r['brain_mask']=str(self.p/'bad_brain.nii.gz')
+        nib.save(nib.Nifti1Image(np.ones((4,4,4)),np.eye(4)),r['brain_mask'])
+        with self.assertRaises(ValueError):validate(r)
+
+    def test_camera_settings_do_not_invalidate_sample_cache(self):
+        r=copy.deepcopy(self.recipe)
+        sample(r,self.p,Control())
+        before=[p.name for p in (self.p/'sample-cache').glob('*.npz')]
+        r['preview']['camera']={'brain_opacity':.25,'mask_opacities':{'A':.7}}
+        sample(r,self.p,Control())
+        self.assertEqual(before,[p.name for p in (self.p/'sample-cache').glob('*.npz')])
+
     def test_cli_engine_equivalence(self):
         import subprocess,sys,os
         env=os.environ.copy();env['CAPSTONE_OUTPUTS']=str(self.p/'cli_outputs')

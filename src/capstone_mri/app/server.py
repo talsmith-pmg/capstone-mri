@@ -37,7 +37,7 @@ def create_app(input_root=None, output_root=None, budget=2 * 1024**3):
 
     def recipe(value):
         r = resolve_recipe(value, roots['inputs'].parent)
-        for p in [r['tractogram'], r['reference']] + [v['path'] for v in r['regions'].values()]:
+        for p in [r['tractogram'], r['reference']] + ([r['brain_mask']] if r.get('brain_mask') else []) + [v['path'] for v in r['regions'].values()]:
             if not safe(p).is_file():
                 raise ValueError('Input file does not exist: ' + str(p))
         return r
