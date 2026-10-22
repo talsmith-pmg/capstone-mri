@@ -4,6 +4,7 @@ const token = document.querySelector('meta[name=session-token]').content;
 let active = null, browseTarget = null, browsePath = '', browseParents = [], lastRecipe = null;
 let camera = {yaw:-60,pitch:25,zoom:1,line_width:1.5,show_slices:true};
 let generation = 0;
+let atlasChoices = new Map();
 let previewSettings = {sample_size:2000,seed:0};
 async function api(path, data) {
   const r = await fetch(path, data === undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':token},body:JSON.stringify(data)});
@@ -13,13 +14,37 @@ function message(s) {$('jobStatus').textContent=s;}
 function report(e) {message('Could not complete: '+e.message);}
 function stale() {generation++;$('previewState').textContent='Settings changed · Preview again';}
 function options() {
-  const names = [...document.querySelectorAll('.region-name')].map(x=>x.value).filter(Boolean);
+  atlasChoices = new Map();
+  const rows = [...document.querySelectorAll('.region')];
+  let named = false;
   for (const id of ['pairA','pairB']) {
-    const old=$(id).value; $(id).replaceChildren(new Option('None',''),...names.map(n=>new Option(n,n))); $(id).value=old;
+    const old=$(id).value; $(id).replaceChildren(new Option('None',''));
+    for(const node of rows){
+      const name=node.querySelector('.region-name').value.trim();if(!name) continue;
+      const type=node.querySelector('.region-type').value;
+      if(type!=='labels'){$(id).add(new Option(name,name));continue;}
+      const group=document.createElement('optgroup');group.label=name;
+      group.append(new Option(name+' — all configured labels',name));
+      const labelNames=JSON.parse(node.dataset.labelNames||'{}');
+      const labels=[...new Set(node.querySelector('.region-values').value.split(',').map(x=>Number(x.trim())).filter(x=>Number.isInteger(x)&&x>0))];
+      for(const label of labels){
+        const key=JSON.stringify([name,label]);
+        atlasChoices.set(key,{region:name,label});
+        const prefix=/^left\b/i.test(name)?'Left':/^right\b/i.test(name)?'Right':name;
+        const text=prefix+' · '+(labelNames[label]?labelNames[label]+' (ID '+label+')':'label '+label);
+        if(labelNames[label]) named=true;
+        group.append(new Option(text,key));
+      }
+      $(id).append(group);
+    }
+    $(id).value=old;
   }
+  $('atlasNameNotice').hidden=!named;
 }
 function addRegion(name='', spec={}, rule='none') {
   const node=$('regionTemplate').content.firstElementChild.cloneNode(true);
+  node.dataset.labelNames=JSON.stringify(spec.label_names||{});
+  node.dataset.labelNamesSource=spec.label_names_source||'';
   node.querySelector('.region-name').value=name;
   node.querySelector('.region-path').value=spec.path||'';
   node.querySelector('.region-type').value=spec.labels?'labels':spec.threshold!==undefined?'threshold':'binary';
@@ -28,6 +53,7 @@ function addRegion(name='', spec={}, rule='none') {
   node.querySelector('.region-browse').onclick=()=>openBrowser(node.querySelector('.region-path'));
   node.querySelector('.remove-region').onclick=()=>{node.remove();options();stale();};
   node.querySelector('.region-name').onchange=options;
+  node.addEventListener('change',options);
   node.addEventListener('input',stale); $('regions').append(node); options();
 }
 function recipe() {
@@ -37,14 +63,20 @@ function recipe() {
     if (!name || regions[name]) throw Error('Give every region a unique name.');
     const spec={path:node.querySelector('.region-path').value};
     const type=node.querySelector('.region-type').value, raw=node.querySelector('.region-values').value;
-    if(type==='labels') spec.labels=raw.split(',').map(s=>Number(s.trim()));
+    if(type==='labels'){spec.labels=raw.split(',').map(s=>Number(s.trim()));const names=JSON.parse(node.dataset.labelNames||'{}');if(Object.keys(names).length){spec.label_names=names;spec.label_names_source=node.dataset.labelNamesSource;}}
     if(type==='threshold') {if(raw==='') throw Error('Enter a probability threshold.');spec.threshold=Number(raw);}
     regions[name]=spec;
     const rule=node.querySelector('.region-rule').value; if(rule!=='none') selection[rule].push(name);
   }
   if ($('pairA').value || $('pairB').value) {
     if (!$('pairA').value || !$('pairB').value) throw Error('Choose both pair regions.');
-    selection.pair=[$('pairA').value,$('pairB').value];
+    selection.pair=[$('pairA').value,$('pairB').value].map(key=>{
+      const choice=atlasChoices.get(key);if(!choice) return key;
+      const name=choice.region+' / label '+choice.label;
+      if(regions[name]) throw Error('Region name conflicts with a generated atlas selection: '+name);
+      regions[name]={...regions[choice.region],labels:[choice.label],derived_from:choice};
+      return name;
+    });
   }
   for(const key of ['min_length','max_length','min_tortuosity','max_tortuosity']) if($(key).value!=='') selection[key]=Number($(key).value);
   return {version:1,name:$('name').value,tractogram:$('tractogram').value,reference:$('reference').value,space:$('space').value,
@@ -55,8 +87,10 @@ function populate(r) {
   $('aligned').checked=r.alignment_confirmed===true; $('density').checked=!!r.density;
   previewSettings=r.preview||{sample_size:2000,seed:0}; $('regions').replaceChildren();
   const s=r.selection||{};
-  for(const [n,v] of Object.entries(r.regions||{})) addRegion(n,v,(s.include||[]).includes(n)?'include':(s.exclude||[]).includes(n)?'exclude':'none');
-  options();$('pairA').value=s.pair?.[0]||'';$('pairB').value=s.pair?.[1]||'';$('mode').value=s.mode||'endpoints';
+  for(const [n,v] of Object.entries(r.regions||{})) if(!v.derived_from) addRegion(n,v,(s.include||[]).includes(n)?'include':(s.exclude||[]).includes(n)?'exclude':'none');
+  options();
+  ['pairA','pairB'].forEach((id,i)=>{const name=s.pair?.[i]||'';const derived=r.regions?.[name]?.derived_from;$(id).value=derived?JSON.stringify([derived.region,derived.label]):name;});
+  $('mode').value=s.mode||'endpoints';
   for(const key of ['min_length','max_length','min_tortuosity','max_tortuosity']) $(key).value=s[key]??'';
   stale();message('Recipe loaded. Validate the inputs before running.');
 }

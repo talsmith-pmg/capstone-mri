@@ -124,6 +124,22 @@ class Experiments(unittest.TestCase):
         out,s=self.run_recipe('tck',r);self.assertEqual(s['counts']['retained'],2)
         np.testing.assert_allclose(nib.streamlines.load(out/'selected.trk').streamlines[0],[[1,2,2],[9,2,2]])
 
+    def test_specific_labels_from_one_atlas_remain_distinct(self):
+        atlas=np.zeros((12,12,6),dtype=np.int16);atlas[1,:,:]=1;atlas[9,:,:]=2
+        path=self.p/'paired_atlas.nii.gz';nib.save(nib.Nifti1Image(atlas,np.eye(4)),path)
+        r=copy.deepcopy(self.recipe)
+        root={'path':str(path),'labels':[1,2],'label_names':{'1':'Test A','2':'Test B'}}
+        r['regions']={'Cortex':root}
+        for label in (1,2):
+            r['regions'][f'Cortex / label {label}']={**root,'labels':[label],'derived_from':{'region':'Cortex','label':label}}
+        r['selection']={'pair':['Cortex / label 1','Cortex / label 2'],'mode':'endpoints'}
+        r=resolve_recipe(r,self.p)
+        run,summary=self.run_recipe('specific_atlas',r)
+        self.assertEqual(summary['counts']['retained'],2)
+        snapshot=json.loads((run/'recipe.json').read_text())
+        self.assertEqual(snapshot['regions']['Cortex / label 1']['labels'],[1])
+        self.assertEqual(snapshot['regions']['Cortex / label 2']['labels'],[2])
+
     def test_cli_engine_equivalence(self):
         import subprocess,sys,os
         env=os.environ.copy();env['CAPSTONE_OUTPUTS']=str(self.p/'cli_outputs')

@@ -4,10 +4,31 @@ from ..experiments.engine import prepare, sample
 from ..tractography.selection import select_streamlines
 
 
+def direction_colors(points):
+    """Local unoriented RAS-mm tangent colours: R=LR, G=AP, B=SI.
+
+    Blend absolute adjacent segment directions at vertices so reversing a
+    streamline preserves its colours, including at hairpins/repeated points.
+    """
+    points = np.asarray(points, dtype=float)
+    if len(points) < 2:
+        return np.full((len(points), 3), .55, dtype=np.float32)
+    segments = np.abs(np.diff(points, axis=0))
+    lengths = np.linalg.norm(segments, axis=1, keepdims=True)
+    unit = np.divide(segments, lengths, out=np.zeros_like(segments), where=lengths > 1e-12)
+    colors = np.empty_like(points)
+    colors[0], colors[-1] = unit[0], unit[-1]
+    colors[1:-1] = unit[:-1] + unit[1:]
+    norms = np.linalg.norm(colors, axis=1, keepdims=True)
+    colors = np.divide(colors, norms, out=np.full_like(colors, .55), where=norms > 1e-12)
+    return colors.astype(np.float32)
+
+
 def streamline_actor(lines, width):
     """FURY 2 line buffers already contain world coordinates."""
     from fury import actor
-    obj = actor.line(lines, colors=(.2, .85, .78), enable_picking=False)
+    colors = np.concatenate([direction_colors(line) for line in lines])
+    obj = actor.line(lines, colors=colors, enable_picking=False)
     # FURY 2.0 also translates its actor by the first vertex. Remove that
     # duplicate translation; never compensate by changing scientific points.
     obj.local.position = (0, 0, 0)
@@ -84,4 +105,5 @@ def render(recipe, camera, directory, control):
     manager.window.close()
     return {'sampled': len(lines), 'valid_sampled': valid, 'retained_sampled': len(retained),
             'display_points': sum(map(len, display)), 'shape': list(ref.shape), 'slices': list(slices) if slices else None, 'renderer': 'FURY 2.0.0 offscreen',
-            'notice': 'Sample preview only. Full-run counts may differ.'}
+            'color_mode': 'local_direction_ras_rgb',
+            'notice': 'Sample preview only. Colours encode orientation, not signal flow. Full-run counts may differ.'}
