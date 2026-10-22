@@ -88,7 +88,7 @@ async function poll() {
         if(done.kind==='preview') {
           $('previewImage').src=artifact(done.id,'preview.png');$('previewImage').hidden=false;$('empty').hidden=true;
           $('previewState').textContent=done.generation===generation?'Sample preview':'Settings changed · Preview again';$('sampleInfo').textContent=`${result.retained_sampled} retained / ${result.sampled} sampled · ${result.display_points} displayed points · Not full-run counts`;
-          result.shape.forEach((n,i)=>{const input=$(['sliceX','sliceY','sliceZ'][i]);if(input.max==='1'){input.value=Math.floor(n/2);}input.max=n-1;});
+          result.shape.forEach((n,i)=>{const input=$(['sliceX','sliceY','sliceZ'][i]);input.max=n-1;if(result.slices) input.value=result.slices[i];});
         } else if(done.kind==='compare') showComparison(result);
         else if(done.kind==='validate') message('Inputs validated. '+result.notice);
         else message(`Complete: ${result.counts.retained||0} retained / ${result.counts.examined||0} examined. Export the TRK below.`);

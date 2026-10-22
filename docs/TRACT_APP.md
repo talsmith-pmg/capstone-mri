@@ -67,3 +67,9 @@ python -c "import sys; sys.path.insert(0, 'tests'); from app_fixtures import fix
 ```
 
 Then Load recipe → inputs → synthetic-app-test → recipe.json. Expected endpoints: 2 of 4 routes; passage: 3 of 4. This example is deliberately artificial and cannot validate macaque anatomy.
+
+## Real-data smoke test
+
+A bounded real-data test used a reproducible 200-streamline reservoir sample from Mono's supplied 335,281-route tractogram, with the actual b0 image and supplied warped WM/GM masks. MRI and masks were cropped without interpolation to remove empty background and reduce display memory. Requiring WM passage and length ≥20 mm retained 86 of 200 routes, with no invalid routes. This is a subset demonstration, not a full-subject benchmark or anatomical validation. Local recipe, source-ID mapping and evidence are in ignored `outputs/real-brain-demo/`.
+
+The real-data test exposed two FURY 2.0 display issues: an extra translation on line actors and slice-plane equations being interpreted in world coordinates. The preview adapter now preserves world-space line positions and transforms slice-plane equations explicitly. Regression tests cover translated/reflected image geometry; scientific selection and export coordinates are unaffected by these display fixes.
