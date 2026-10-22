@@ -14,7 +14,7 @@ async function api(path, data) {
 }
 function message(s) {$('jobStatus').textContent=s;}
 function report(e) {message('Could not complete: '+e.message);}
-function stale() {generation++;displayedResult=null;$('previewState').textContent='Settings changed · Preview again';}
+function stale() {generation++;displayedResult=null;$('previewState').textContent='Settings changed · Preview again';$('inputSummary').textContent=$('tractogram').value.split('/').pop()||'';}
 function syncViewControls(){
   $('showSlices').checked=camera.show_slices;
   $('showBrain').checked=camera.show_brain;$('showMasks').checked=camera.show_masks;
@@ -44,6 +44,14 @@ function syncMaskLayers(override=null){
 function options() {
   atlasChoices = new Map();
   const rows = [...document.querySelectorAll('.region')];
+  $('noRegions')?.remove();
+  if(!rows.length){const empty=document.createElement('p');empty.id='noRegions';empty.className='hint';empty.textContent='No regions added.';$('regions').append(empty);}
+  for(const node of rows){
+    node.querySelector('.region-title').textContent=node.querySelector('.region-name').value.trim()||'Unnamed region';
+    const type=node.querySelector('.region-type').selectedOptions[0].textContent;
+    const rule=node.querySelector('.region-rule').value;
+    node.querySelector('.region-description').textContent=type+(rule==='include'?' · Must pass through':rule==='exclude'?' · Must avoid':'');
+  }
   let named = false;
   for (const id of ['pairA','pairB']) {
     const old=$(id).value; $(id).replaceChildren(new Option('None',''));
@@ -78,6 +86,7 @@ function addRegion(name='', spec={}, rule='none') {
   node.querySelector('.region-type').value=spec.labels?'labels':spec.threshold!==undefined?'threshold':'binary';
   node.querySelector('.region-values').value=spec.labels?spec.labels.join(','):spec.threshold??'';
   node.querySelector('.region-rule').value=rule;
+  node.open=!spec.path;
   node.querySelector('.region-browse').onclick=()=>openBrowser(node.querySelector('.region-path'));
   node.querySelector('.remove-region').onclick=()=>{node.remove();options();stale();};
   node.querySelector('.region-name').onchange=options;
@@ -113,6 +122,8 @@ function recipe() {
 function populate(r) {
   for(const key of ['name','tractogram','reference','space']) $(key).value=r[key]||'';
   $('brainMask').value=r.brain_mask||'';
+  $('inputSettings').open=!(r.tractogram && r.reference && r.alignment_confirmed);
+  $('inputSummary').textContent=r.tractogram?r.tractogram.split('/').pop():'';
   camera={...defaultCamera(),...(r.preview?.camera||{})};
   $('aligned').checked=r.alignment_confirmed===true; $('density').checked=!!r.density;
   previewSettings=r.preview||{sample_size:2000,seed:0}; $('regions').replaceChildren();
@@ -122,6 +133,7 @@ function populate(r) {
   ['pairA','pairB'].forEach((id,i)=>{const name=s.pair?.[i]||'';const derived=r.regions?.[name]?.derived_from;$(id).value=derived?JSON.stringify([derived.region,derived.label]):name;});
   $('mode').value=s.mode||'endpoints';
   for(const key of ['min_length','max_length','min_tortuosity','max_tortuosity']) $(key).value=s[key]??'';
+  $('filterSettings').open=['min_length','max_length','min_tortuosity','max_tortuosity'].some(key=>s[key]!==undefined);
   syncViewControls();stale();message('Recipe loaded. Validate the inputs before running.');
 }
 async function openBrowser(target) {browseTarget=target;browseParents=[];await listFiles('');$('browser').showModal();}
@@ -152,7 +164,6 @@ async function showRun(id, summary=null) {
   $('resultDetail').replaceChildren(table([['Examined',total],['Retained',count],['Rejected',result.counts.rejected||0],['Invalid',result.counts.invalid||0]]));
   if(!count){
     displayedResult=null;$('previewImage').hidden=true;$('previewImage').removeAttribute('src');$('empty').hidden=false;
-    $('empty').querySelector('.empty-icon').textContent='∅';
     $('empty').querySelector('h3').textContent='No matching streamlines';
     $('empty').querySelector('p').textContent=`0 of ${total} routes in the loaded tractogram match these rules. This result applies only to that input, which may be a small subset of the full dataset.`;
     $('previewState').textContent='Run complete · 0 matches';$('sampleInfo').textContent=`0 retained / ${total} examined · Saved run ${id.slice(0,8)}`;
@@ -163,7 +174,6 @@ async function showRun(id, summary=null) {
   if(!resultRecipe.brain_mask && $('reference').value===resultRecipe.reference && $('space').value===resultRecipe.space && $('brainMask').value) resultRecipe.brain_mask=$('brainMask').value;
   const context={id,retained:count,examined:total};
   $('previewImage').hidden=true;$('previewImage').removeAttribute('src');$('empty').hidden=false;
-  $('empty').querySelector('.empty-icon').textContent='⌁';
   $('empty').querySelector('h3').textContent='Preparing selected result';
   $('empty').querySelector('p').textContent=`${count} matching streamlines selected from ${total} input routes.`;
   $('previewState').textContent='Loading saved result';
@@ -211,9 +221,16 @@ async function refresh() {
   if(running && !active){active={id:running.id,kind:running.kind,generation:-1};busy(true);}
   for(const run of runs) {
     if(!['select','compare'].includes(run.kind)) continue;
-    const card=document.createElement('article');card.className='run-card';const title=document.createElement('h3');title.textContent=run.name+' · '+run.status;card.append(title);
-    const p=document.createElement('p');p.textContent=run.id+(run.error?' · '+run.error:'');card.append(p);
+    const card=document.createElement('article');card.className='run-entry';card.dataset.runId=run.id;
+    const header=document.createElement('div');header.className='run-header';
+    const title=document.createElement('h3');title.textContent=run.name;
+    const status=document.createElement('span');status.className='run-state';status.textContent=run.status;header.append(title,status);card.append(header);
+    if(run.error){const error=document.createElement('p');error.textContent=run.error;card.append(error);}
     const links=document.createElement('div');links.className='links';
+    const files=document.createElement('details');files.className='run-files';
+    const filesHeading=document.createElement('summary');filesHeading.textContent='Files and run ID';files.append(filesHeading);
+    const runId=document.createElement('p');runId.className='run-id';runId.textContent=run.id;files.append(runId);
+    const fileLinks=document.createElement('div');fileLinks.className='links';files.append(fileLinks);
     if(run.status==='complete') {
       if(run.kind==='select') {
         for(const id of ['compareA','compareB']) $(id).add(new Option(run.name+' · '+run.id.slice(0,8),run.id));
@@ -222,12 +239,12 @@ async function refresh() {
         const viewResult=document.createElement('button');viewResult.textContent='View result';viewResult.onclick=()=>showRun(run.id).catch(report);links.append(viewResult);
         const reuse=document.createElement('button');reuse.textContent='Reuse recipe';reuse.onclick=async()=>{try{populate(await api(artifact(run.id,'recipe.json')));}catch(e){report(e);}};links.append(reuse);
         const details=document.createElement('button');details.textContent='Summary';details.onclick=async()=>{try{const v=await api(artifact(run.id,'summary.json'));$('resultDetail').replaceChildren(table([['Examined',v.counts.examined],['Retained',v.counts.retained||0],['Retained %',v.retained_percentage],['Mean length · mm',v.length_mm.mean],['Mean tortuosity',v.tortuosity.mean]]));const pre=document.createElement('pre');pre.textContent=JSON.stringify({length_mm:v.length_mm,tortuosity:v.tortuosity},null,2);$('resultDetail').append(pre);}catch(e){report(e);}};links.append(details);
-        const reveal=document.createElement('button');reveal.textContent='Show in Finder';reveal.onclick=()=>api('/api/reveal/'+run.id,{}).catch(report);links.append(reveal);
+        const reveal=document.createElement('button');reveal.textContent='Show in Finder';reveal.onclick=()=>api('/api/reveal/'+run.id,{}).catch(report);fileLinks.append(reveal);
       }
       if(run.kind==='compare'){const view=document.createElement('button');view.textContent='View comparison';view.onclick=async()=>{try{showComparison(await api(artifact(run.id,'result.json')));}catch(e){report(e);}};links.append(view);}
-      for(const name of run.artifacts.filter(n=>n!=='preview.png')) {const a=document.createElement('a');a.href=artifact(run.id,name)+'?download=true';a.textContent=name==='selected.trk'?'Download TRK':name;a.download=name;links.append(a);}
+      for(const name of run.artifacts.filter(n=>n!=='preview.png')) {const a=document.createElement('a');a.href=artifact(run.id,name)+'?download=true';a.textContent=name==='selected.trk'?'Download TRK':name;a.download=name;(name==='selected.trk'?links:fileLinks).append(a);}
     }
-    card.append(links);$('runs').append(card);
+    card.append(links,files);$('runs').append(card);
   }
   previous.forEach((v,i)=>{if([...$(i?'compareB':'compareA').options].some(o=>o.value===v)) $(i?'compareB':'compareA').value=v;});
 }

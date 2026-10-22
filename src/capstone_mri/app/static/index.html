@@ -1,25 +1,90 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="session-token" content="__TOKEN__"><title>Tract Lab · Capstone MRI</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script></head>
-<body><header><div class="brand"><span class="mark">⌁</span><div><strong>TRACT LAB</strong><small>CAPSTONE MRI / EXPERIMENT WORKSPACE</small></div></div><span class="local">● Local workspace · Your data stays on this machine</span></header>
-<main><section class="builder panel"><div class="section-title"><span>01 / DEFINE</span><h1>Build an experiment</h1><p>Select existing pathways. Ask a precise question.</p></div><div class="recipe-actions"><button id="loadRecipe">Load recipe</button><button id="saveRecipe">Save recipe</button></div>
-<label>Experiment name<input id="name" value="Untitled selection"></label>
-<label>Tractogram <small>TRK or TCK</small><span class="file-field"><input id="tractogram" placeholder="Choose a tractogram"><button data-browse="tractogram" aria-label="Browse tractogram">Browse</button></span></label>
-<label>Reference MRI <small>3D NIfTI in tract space</small><span class="file-field"><input id="reference" placeholder="Choose a reference MRI"><button data-browse="reference" aria-label="Browse reference MRI">Browse</button></span></label>
-<label>Brain surface mask <small>Optional binary NIfTI</small><span class="file-field"><input id="brainMask" placeholder="Choose a brain mask for the 3D outline"><button data-browse="brainMask" aria-label="Browse brain surface mask">Browse</button></span></label>
-<label>Anatomical space<input id="space" placeholder="e.g. Mono diffusion space"></label><label class="check"><input type="checkbox" id="aligned"> I confirm these inputs share anatomical space.</label>
-<div class="subhead"><h2>Regions</h2><button id="addRegion">+ Add region</button></div><p class="hint">Load masks or select atlas labels. Nothing is drawn or registered here.</p><div id="regions"></div>
-<h2>Selection rules</h2><div class="pair"><label>Region A<select id="pairA"><option value="">None</option></select></label><label>Region B<select id="pairB"><option value="">None</option></select></label></div>
-<label>Relationship<select id="mode"><option value="endpoints">Endpoints in A and B</option><option value="through">Passes through A and B</option></select></label>
-<p id="atlasNameNotice" class="hint" hidden>Atlas names follow the supplied notebook ordering; the name-to-ID mapping is not independently verified. Pick an individual label under each atlas heading.</p>
-<p class="hint">Either stored direction is accepted. Enabled rules combine with AND.</p>
-<div class="pair"><label>Min length · mm<input type="number" min="0" step="any" id="min_length" placeholder="No minimum"></label><label>Max length · mm<input type="number" min="0" step="any" id="max_length" placeholder="No maximum"></label></div>
-<div class="pair"><label>Min tortuosity<input type="number" min="0" step="any" id="min_tortuosity" placeholder="Optional"></label><label>Max tortuosity<input type="number" min="0" step="any" id="max_tortuosity" placeholder="Optional"></label></div><p class="hint">Tortuosity measures how indirect a route is: length ÷ endpoint distance.</p>
-<label class="check"><input type="checkbox" id="density"> Save route-density images</label><div class="actions"><button id="validate">Validate</button><button id="preview" class="accent">Preview sample</button><button id="run" class="primary">Run full experiment →</button></div></section>
-<section class="workspace"><section class="panel preview-panel"><div class="preview-heading"><div><span class="eyebrow">02 / EXPLORE</span><h2>Pathway preview</h2></div><span id="previewState" class="badge">No preview yet</span></div><div id="canvas"><div id="empty"><span class="empty-icon">⌁</span><h3>A smaller view of a bigger question.</h3><p>Choose your inputs, define a selection, then preview a sample.<br>Original data is always preserved.</p></div><img id="previewImage" alt="FURY-rendered sampled pathways with reference slices" hidden></div>
-<div class="tract-legend" aria-label="Tract direction legend"><strong>Tract orientation</strong><span><i class="direction-red"></i>Left–right</span><span><i class="direction-green"></i>Front–back</span><span><i class="direction-blue"></i>Up–down</span></div><p class="hint legend-note">Mixed orientations blend colours. This shows tract orientation, not signal flow; masks use separate colours.</p>
-<div class="camera-controls"><button id="view3D">3D view</button><button data-preset="axial">Top</button><button data-preset="coronal">Front</button><button data-preset="sagittal">Side</button><button id="rotateLeft" aria-label="Rotate left">↶</button><button id="rotateRight" aria-label="Rotate right">↷</button><button id="zoomIn" aria-label="Zoom in">＋</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="resetCamera">Reset</button><label>Line width<input id="lineWidth" type="range" min="0.5" max="5" step="0.5" value="1.5"></label></div>
-<div class="slice-controls"><label class="check"><input type="checkbox" id="showSlices" checked>b0 slices</label><label>X<input id="sliceX" type="range" min="0" max="1" value="0"></label><label>Y<input id="sliceY" type="range" min="0" max="1" value="0"></label><label>Z<input id="sliceZ" type="range" min="0" max="1" value="0"></label></div><div class="layer-controls"><div class="layer-row"><label class="check"><input id="showBrain" type="checkbox" checked>3D brain surface</label><label>Brain opacity<input id="brainOpacity" type="range" min="0" max="1" step="0.05" value="0.2"></label></div><div class="layer-row"><label class="check"><input id="showMasks" type="checkbox" checked>3D mask surfaces</label><label>b0 opacity<input id="sliceOpacity" type="range" min="0" max="1" step="0.05" value="0.35"></label></div><div id="maskLayers"></div><p id="surfaceInfo" class="hint">Add a brain surface mask for the 3D outline. Display meshes are simplified; input masks stay unchanged.</p></div><p id="sampleInfo" class="hint">Up to 2,000 sampled streamlines · Preview only · Full outputs retain original geometry</p></section>
-<section class="panel results-panel"><div class="preview-heading"><div><span class="eyebrow">03 / COMPARE & EXPORT</span><h2>Experiment notebook</h2></div><button id="refresh">Refresh</button></div><div id="jobStatus" role="status" aria-live="polite">Ready. No processing jobs active.</div><button id="cancel" hidden>Cancel active job</button><div id="runs"><p class="hint">Completed experiments will appear here.</p></div><div class="compare-controls"><label>Experiment A<select id="compareA"></select></label><label>Experiment B<select id="compareB"></select></label><button id="compare">Compare</button></div><div id="resultDetail"></div><p class="hint">Streamlines are estimated routes, not individual nerve fibres. Counts do not establish connection strength or signal direction.</p></section></section></main>
-<dialog id="browser"><div class="subhead"><h2 id="browserTitle">Choose a file</h2><button id="closeBrowser">Close</button></div><button id="browserUp">↑ Up</button><p id="browserPath" class="hint"></p><div id="files"></div></dialog>
-<template id="regionTemplate"><div class="region"><div class="pair"><label>Name<input class="region-name" placeholder="Region name"></label><button class="remove-region">Remove</button></div><label>Mask or atlas<span class="file-field"><input class="region-path" placeholder="Choose a region image"><button class="region-browse">Browse</button></span></label><div class="pair"><label>Type<select class="region-type"><option value="binary">Binary mask</option><option value="labels">Atlas labels</option><option value="threshold">Probability map</option></select></label><label>Labels / threshold<input class="region-values" placeholder="e.g. 1,2 or 0.5"></label></div><label>Additional rule<select class="region-rule"><option value="none">Pair region only</option><option value="include">Must pass through</option><option value="exclude">Must avoid</option></select></label></div></template>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="session-token" content="__TOKEN__">
+  <title>Tract Lab · Capstone MRI</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><strong>Tract Lab</strong><span>Capstone MRI</span><nav aria-label="Workspace"><a href="#experiment">Experiment</a><a href="#preview-panel">Preview</a><a href="#results-panel">Results</a></nav></header>
+<main>
+  <section class="builder" id="experiment" aria-labelledby="experiment-heading">
+    <h1 id="experiment-heading">Experiment</h1>
+    <div class="recipe-actions"><button id="loadRecipe">Load recipe</button><button id="saveRecipe">Save recipe</button></div>
+    <label>Experiment name<input id="name" value="Untitled selection"></label>
+    <details class="setup-section" id="inputSettings" open>
+      <summary>Inputs <span id="inputSummary"></span></summary>
+      <label>Tractogram <small>TRK or TCK</small><span class="file-field"><input id="tractogram" placeholder="Choose a tractogram"><button data-browse="tractogram" aria-label="Browse tractogram">Browse</button></span></label>
+      <label>Reference MRI <small>3D NIfTI in tract space</small><span class="file-field"><input id="reference" placeholder="Choose a reference MRI"><button data-browse="reference" aria-label="Browse reference MRI">Browse</button></span></label>
+      <label>Brain surface mask <small>Optional binary NIfTI</small><span class="file-field"><input id="brainMask" placeholder="Optional brain mask"><button data-browse="brainMask" aria-label="Browse brain surface mask">Browse</button></span></label>
+      <label>Anatomical space<input id="space" placeholder="e.g. Mono diffusion space"></label>
+      <label class="check"><input type="checkbox" id="aligned"> I confirm these inputs share anatomical space.</label>
+    </details>
+    <div class="subhead"><h2>Regions</h2><button id="addRegion">Add region</button></div>
+    <div id="regions"><p class="hint" id="noRegions">No regions added.</p></div>
+    <h2>Selection rules</h2>
+    <div class="pair"><label>Region A<select id="pairA"><option value="">None</option></select></label><label>Region B<select id="pairB"><option value="">None</option></select></label></div>
+    <label>Relationship<select id="mode"><option value="endpoints">Endpoints in A and B</option><option value="through">Passes through A and B</option></select></label>
+    <p id="atlasNameNotice" class="hint" hidden>Atlas label names follow the supplied notebook; their mapping to IDs is unverified.</p>
+    <p class="hint">Either direction. All enabled rules must match.</p>
+    <details class="setup-section" id="filterSettings">
+      <summary>Length and tortuosity</summary>
+      <div class="pair"><label>Min length (mm)<input type="number" min="0" step="any" id="min_length" placeholder="No minimum"></label><label>Max length (mm)<input type="number" min="0" step="any" id="max_length" placeholder="No maximum"></label></div>
+      <div class="pair"><label>Min tortuosity<input type="number" min="0" step="any" id="min_tortuosity" placeholder="No minimum"></label><label>Max tortuosity<input type="number" min="0" step="any" id="max_tortuosity" placeholder="No maximum"></label></div>
+      <p class="hint">Tortuosity = route length ÷ endpoint distance.</p>
+    </details>
+    <label class="check"><input type="checkbox" id="density"> Save route-density images</label>
+    <div class="actions"><button id="validate">Validate</button><button id="preview">Preview sample</button><button id="run" class="primary">Run experiment</button></div>
+  </section>
+  <section class="workspace" aria-label="Preview and results">
+    <section class="preview-panel" id="preview-panel" aria-labelledby="preview-heading">
+      <div class="section-heading"><h2 id="preview-heading">Preview</h2><span id="previewState">No preview</span></div>
+      <div id="canvas">
+        <div id="empty"><h3>No preview</h3><p>Choose inputs, then select Preview sample.</p></div>
+        <img id="previewImage" alt="Sampled tracts with brain, mask and MRI context" hidden>
+      </div>
+      <p id="sampleInfo" class="hint">Sample preview only. Exports keep the original geometry.</p>
+      <div class="tract-legend" aria-label="Tract direction legend"><strong>Orientation</strong><span><i class="direction-red"></i>Left–right</span><span><i class="direction-green"></i>Front–back</span><span><i class="direction-blue"></i>Up–down</span></div>
+      <div class="camera-controls" role="group" aria-label="Camera">
+        <button id="view3D">3D view</button><button data-preset="axial">Top</button><button data-preset="coronal">Front</button><button data-preset="sagittal">Side</button>
+        <button id="rotateLeft" aria-label="Rotate left">Rotate left</button><button id="rotateRight" aria-label="Rotate right">Rotate right</button><button id="zoomIn" aria-label="Zoom in">Zoom +</button><button id="zoomOut" aria-label="Zoom out">Zoom −</button><button id="resetCamera">Reset</button>
+        <label>Line width<input id="lineWidth" type="range" min="0.5" max="5" step="0.5" value="1.5"></label>
+      </div>
+      <details class="display-settings" open>
+        <summary>Display</summary>
+        <div class="layer-controls">
+          <div class="layer-row"><label class="check"><input id="showBrain" type="checkbox" checked>3D brain surface</label><label>Brain opacity<input id="brainOpacity" type="range" min="0" max="1" step="0.05" value="0.2"></label></div>
+          <div class="layer-row"><label class="check"><input type="checkbox" id="showSlices" checked>b0 slices</label><label>b0 opacity<input id="sliceOpacity" type="range" min="0" max="1" step="0.05" value="0.35"></label></div>
+          <div class="slice-controls"><label>X<input id="sliceX" type="range" min="0" max="1" value="0"></label><label>Y<input id="sliceY" type="range" min="0" max="1" value="0"></label><label>Z<input id="sliceZ" type="range" min="0" max="1" value="0"></label></div>
+          <label class="check"><input id="showMasks" type="checkbox" checked>3D mask surfaces</label>
+          <div id="maskLayers"></div>
+        </div>
+      </details>
+      <details class="notes"><summary>Preview notes</summary><p class="hint">Colours show orientation, not signal flow. Mixed orientations blend colours. Mask colours identify regions.</p><p id="surfaceInfo" class="hint">A brain mask is needed for the 3D outline. Display surfaces are simplified.</p></details>
+    </section>
+    <section class="results-panel" id="results-panel" aria-labelledby="results-heading">
+      <div class="section-heading"><h2 id="results-heading">Results</h2><button id="refresh">Refresh</button></div>
+      <div id="jobStatus" role="status" aria-live="polite">Ready.</div><button id="cancel" hidden>Cancel active job</button>
+      <h3 class="run-heading">Run history</h3><div id="runs"><p class="hint">No experiments yet.</p></div>
+      <h3>Compare runs</h3><div class="compare-controls"><label>Experiment A<select id="compareA"></select></label><label>Experiment B<select id="compareB"></select></label><button id="compare">Compare</button></div>
+      <div id="resultDetail"></div>
+      <details class="notes"><summary>About these results</summary><p class="hint">Streamlines are estimated routes, not individual nerve fibres. Counts do not measure connection strength or signal direction.</p></details>
+    </section>
+  </section>
+</main>
+<dialog id="browser" aria-labelledby="browserTitle"><div class="subhead"><h2 id="browserTitle">Choose a file</h2><button id="closeBrowser">Close</button></div><button id="browserUp">Up one folder</button><p id="browserPath" class="hint"></p><div id="files"></div></dialog>
+<template id="regionTemplate">
+  <details class="region"><summary><span class="region-title">Region</span><span class="region-description"></span></summary>
+    <div class="region-fields">
+      <div class="pair"><label>Name<input class="region-name" placeholder="Region name"></label><button class="remove-region">Remove</button></div>
+      <label>Mask or atlas<span class="file-field"><input class="region-path" placeholder="Choose a region image"><button class="region-browse">Browse</button></span></label>
+      <div class="pair"><label>Type<select class="region-type"><option value="binary">Binary mask</option><option value="labels">Atlas labels</option><option value="threshold">Probability map</option></select></label><label>Labels / threshold<input class="region-values" placeholder="e.g. 1,2 or 0.5"></label></div>
+      <label>Additional rule<select class="region-rule"><option value="none">Pair region only</option><option value="include">Must pass through</option><option value="exclude">Must avoid</option></select></label>
+    </div>
+  </details>
+</template>
+</body>
+</html>
