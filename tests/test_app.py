@@ -48,6 +48,12 @@ class AppTests(unittest.TestCase):
         self.assertEqual(state['status'],'complete',state)
         summary=self.client.get(f'/api/artifacts/{job}/summary.json').json()
         self.assertEqual(summary['counts']['retained'],2)
+        preview=self.client.get(f'/api/runs/{job}/preview-recipe').json()
+        self.assertEqual(Path(preview['tractogram']).name,'selected.trk')
+        self.assertEqual(preview['selection'],{})
+        snapshot=self.app.state.jobs.folder(job)/'recipe.json'
+        value=json.loads(snapshot.read_text());value.pop('output_dir',None);snapshot.write_text(json.dumps(value))
+        self.assertEqual(self.client.get(f'/api/runs/{job}/preview-recipe').json()['tractogram'],preview['tractogram'])
         trk=self.client.get(f'/api/artifacts/{job}/selected.trk?download=true')
         self.assertEqual(trk.content[:5],b'TRACK')
         self.assertIn('attachment',trk.headers['content-disposition'])

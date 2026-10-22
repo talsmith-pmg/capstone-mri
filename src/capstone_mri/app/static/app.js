@@ -4,6 +4,7 @@ const token = document.querySelector('meta[name=session-token]').content;
 let active = null, browseTarget = null, browsePath = '', browseParents = [], lastRecipe = null;
 let camera = {yaw:-60,pitch:25,zoom:1,line_width:1.5,show_slices:true};
 let generation = 0;
+let displayedResult = null;
 let atlasChoices = new Map();
 let previewSettings = {sample_size:2000,seed:0};
 async function api(path, data) {
@@ -12,7 +13,7 @@ async function api(path, data) {
 }
 function message(s) {$('jobStatus').textContent=s;}
 function report(e) {message('Could not complete: '+e.message);}
-function stale() {generation++;$('previewState').textContent='Settings changed · Preview again';}
+function stale() {generation++;displayedResult=null;$('previewState').textContent='Settings changed · Preview again';}
 function options() {
   atlasChoices = new Map();
   const rows = [...document.querySelectorAll('.region')];
@@ -105,11 +106,41 @@ async function listFiles(path) {
 }
 function artifact(id,name) {return `/api/artifacts/${id}/${name}`;}
 function busy(value) {for(const id of ['validate','preview','run','compare']) $(id).disabled=value;$('cancel').hidden=!value;}
-async function start(kind,payload) {
+async function start(kind,payload,resultContext=null) {
   if(active) throw Error('A job is already running.');
-  const job=await api('/api/jobs/'+kind,payload);active={id:job.id,kind,generation};busy(true);message('Starting '+kind+'…');await refresh();
+  const job=await api('/api/jobs/'+kind,payload);active={id:job.id,kind,generation,resultContext};busy(true);message('Starting '+kind+'…');await refresh();
 }
-async function preview() {lastRecipe=recipe();await start('preview',{recipe:lastRecipe,camera});}
+async function preview(useDisplayed=false) {
+  if(useDisplayed && displayedResult && displayedResult.generation===generation){
+    await start('preview',{recipe:displayedResult.recipe,camera},displayedResult.context);return;
+  }
+  displayedResult=null;lastRecipe=recipe();await start('preview',{recipe:lastRecipe,camera});
+}
+async function showRun(id, summary=null) {
+  if(active) throw Error('Wait for the active job before viewing another result.');
+  const result=summary||await api(artifact(id,'summary.json'));
+  const count=result.counts.retained||0, total=result.counts.examined||0;
+  $('resultDetail').replaceChildren(table([['Examined',total],['Retained',count],['Rejected',result.counts.rejected||0],['Invalid',result.counts.invalid||0]]));
+  if(!count){
+    displayedResult=null;$('previewImage').hidden=true;$('previewImage').removeAttribute('src');$('empty').hidden=false;
+    $('empty').querySelector('.empty-icon').textContent='∅';
+    $('empty').querySelector('h3').textContent='No matching streamlines';
+    $('empty').querySelector('p').textContent=`0 of ${total} routes in the loaded tractogram match these rules. This result applies only to that input, which may be a small subset of the full dataset.`;
+    $('previewState').textContent='Run complete · 0 matches';$('sampleInfo').textContent=`0 retained / ${total} examined · Saved run ${id.slice(0,8)}`;
+    message(`Run complete: 0 matching streamlines out of ${total}. The previous preview has been cleared.`);
+    return;
+  }
+  const resultRecipe=await api('/api/runs/'+id+'/preview-recipe');
+  const context={id,retained:count,examined:total};
+  $('previewImage').hidden=true;$('previewImage').removeAttribute('src');$('empty').hidden=false;
+  $('empty').querySelector('.empty-icon').textContent='⌁';
+  $('empty').querySelector('h3').textContent='Preparing selected result';
+  $('empty').querySelector('p').textContent=`${count} matching streamlines selected from ${total} input routes.`;
+  $('previewState').textContent='Loading saved result';
+  displayedResult={recipe:resultRecipe,context,generation};
+  message(`Run complete: ${count} retained / ${total} examined. Preparing the selected-result preview…`);
+  await start('preview',{recipe:resultRecipe,camera},context);
+}
 async function poll() {
   if(!active) return;
   try {
@@ -121,11 +152,14 @@ async function poll() {
         const result=await api(artifact(done.id,'result.json'));
         if(done.kind==='preview') {
           $('previewImage').src=artifact(done.id,'preview.png');$('previewImage').hidden=false;$('empty').hidden=true;
-          $('previewState').textContent=done.generation===generation?'Sample preview':'Settings changed · Preview again';$('sampleInfo').textContent=`${result.retained_sampled} retained / ${result.sampled} sampled · ${result.display_points} displayed points · Not full-run counts`;
+          const ctx=done.resultContext;
+          $('previewState').textContent=done.generation===generation?(ctx?'Selected result · '+ctx.id.slice(0,8):'Sample preview'):'Settings changed · Preview again';
+          $('sampleInfo').textContent=ctx?`${result.retained_sampled} displayed / ${ctx.retained} selected from ${ctx.examined} input routes · Saved result ${ctx.id.slice(0,8)}`:`${result.retained_sampled} retained / ${result.sampled} sampled · ${result.display_points} displayed points · Not full-run counts`;
+          if(ctx) message(`Run complete: ${ctx.retained} retained / ${ctx.examined} examined. Showing the selected result.`);
           result.shape.forEach((n,i)=>{const input=$(['sliceX','sliceY','sliceZ'][i]);input.max=n-1;if(result.slices) input.value=result.slices[i];});
         } else if(done.kind==='compare') showComparison(result);
         else if(done.kind==='validate') message('Inputs validated. '+result.notice);
-        else message(`Complete: ${result.counts.retained||0} retained / ${result.counts.examined||0} examined. Export the TRK below.`);
+        else if(done.kind==='select') await showRun(done.id,result);
       }
       await refresh();
     }
@@ -152,6 +186,9 @@ async function refresh() {
     if(run.status==='complete') {
       if(run.kind==='select') {
         for(const id of ['compareA','compareB']) $(id).add(new Option(run.name+' · '+run.id.slice(0,8),run.id));
+        const summary=await api(artifact(run.id,'summary.json'));
+        const count=document.createElement('p');count.className='run-count';count.textContent=`${summary.counts.retained||0} retained / ${summary.counts.examined||0} examined${summary.counts.retained?'':' · No matches'}`;card.append(count);
+        const viewResult=document.createElement('button');viewResult.textContent='View result';viewResult.onclick=()=>showRun(run.id).catch(report);links.append(viewResult);
         const reuse=document.createElement('button');reuse.textContent='Reuse recipe';reuse.onclick=async()=>{try{populate(await api(artifact(run.id,'recipe.json')));}catch(e){report(e);}};links.append(reuse);
         const details=document.createElement('button');details.textContent='Summary';details.onclick=async()=>{try{const v=await api(artifact(run.id,'summary.json'));$('resultDetail').replaceChildren(table([['Examined',v.counts.examined],['Retained',v.counts.retained||0],['Retained %',v.retained_percentage],['Mean length · mm',v.length_mm.mean],['Mean tortuosity',v.tortuosity.mean]]));const pre=document.createElement('pre');pre.textContent=JSON.stringify({length_mm:v.length_mm,tortuosity:v.tortuosity},null,2);$('resultDetail').append(pre);}catch(e){report(e);}};links.append(details);
         const reveal=document.createElement('button');reveal.textContent='Show in Finder';reveal.onclick=()=>api('/api/reveal/'+run.id,{}).catch(report);links.append(reveal);
@@ -174,7 +211,7 @@ $('run').onclick=()=>{try{start('select',recipe()).catch(report);}catch(e){repor
 $('cancel').onclick=()=>{if(active) api('/api/jobs/'+active.id+'/cancel',{}).then(()=>message('Cancellation requested…')).catch(report);};
 $('refresh').onclick=()=>refresh().catch(report);
 $('compare').onclick=()=>start('compare',{run_a:$('compareA').value,run_b:$('compareB').value}).catch(report);
-function updateCamera() {if($('previewImage').hidden) return;preview().catch(report);}
+function updateCamera() {if($('previewImage').hidden) return;preview(true).catch(report);}
 for(const b of document.querySelectorAll('[data-preset]')) b.onclick=()=>{const p={axial:[0,85],coronal:[-90,0],sagittal:[0,0]}[b.dataset.preset];[camera.yaw,camera.pitch]=p;updateCamera();};
 $('rotateLeft').onclick=()=>{camera.yaw-=20;updateCamera();};$('rotateRight').onclick=()=>{camera.yaw+=20;updateCamera();};
 $('zoomIn').onclick=()=>{camera.zoom=Math.min(3,camera.zoom*1.2);updateCamera();};$('zoomOut').onclick=()=>{camera.zoom=Math.max(.5,camera.zoom/1.2);updateCamera();};

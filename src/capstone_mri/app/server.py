@@ -136,6 +136,21 @@ def create_app(input_root=None, output_root=None, budget=2 * 1024**3):
             result.append(s)
         return result
 
+    @app.get('/api/runs/{job_id}/preview-recipe')
+    def result_preview_recipe(job_id: str):
+        p = jobs.folder(job_id)
+        req = json.loads((p / 'request.json').read_text())
+        if jobs.status(job_id)['status'] != 'complete' or req['kind'] != 'select':
+            raise ValueError('Preview requires a completed selection')
+        if not (p / 'selected.trk').is_file():
+            raise ValueError('Selected tractogram is missing')
+        value = json.loads((p / 'recipe.json').read_text())
+        # Resolve from the registered run, including older snapshots without
+        # output_dir. Never trust a recipe to choose an arbitrary result file.
+        value['tractogram'] = str(p / 'selected.trk')
+        value['selection'] = {}
+        return value
+
     @app.get('/api/artifacts/{job_id}/{name}')
     def artifact(job_id: str, name: str, download: bool = False):
         if name not in ARTIFACTS:
