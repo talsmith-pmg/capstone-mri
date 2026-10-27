@@ -115,3 +115,21 @@ Validation after the fixes: 26 tests passed, 1 private-data test skipped; Python
 4. Review labels and geometry. Outputs remain in original structural T1 space; diffusion-space comparison needs reviewed registration/resampling. The historical model is experimental: class 5 is **Others, not pure CSF**.
 
 Append dated outcomes and exact commands as each pending step is completed.
+
+### October 27, 2026 — Narval preparation and OCI download
+
+**Completed:**
+- Transferred the Git repository to Narval using a Git bundle, avoiding private GitHub authentication on the cluster.
+- Verified matching Git commit `e94b07a` and a clean working tree.
+- Created the dedicated Python 3.11.5 environment at `/home/jerzim/venvs/capstone-mri-seg`.
+- Installed segmentation dependencies from the Alliance wheelhouse; Python tests passed (25 passed, 1 expected skip).
+- Confirmed Apptainer 1.3.5 supports the job-local conversion configuration with 8 GiB compressor cache and 4 workers.
+- Downloaded the pinned historical UNet-Studio OCI archive on macOS (`source.oci.tar`, approximately 12 GB), using `scripts/prepare_unet_narval.py fetch`.
+
+**Pending:**
+- Verify the local archive checksum.
+- Transfer the archive to Narval scratch and run `verify-archive`.
+- Convert the OCI archive to SIF in an allocated Slurm compute job.
+- Validate UNet-Studio startup, then test Mono T1 segmentation.
+
+**Note:** No inference has been performed and no new GM/WM masks have been generated.
