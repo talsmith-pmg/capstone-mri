@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""External executable for the packaged-2025-09 adapter; CPU Slurm jobs only."""
+import hashlib
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import sys
+
+# Filled into the ignored generated executable; the adapter pins its SHA256.
+PROJECT_ROOT = None
+PINNED_SIF_SHA256 = None
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def command(argv):
+    if platform.system() != 'Linux' or not all(os.environ.get(k) for k in ('SLURM_JOB_ID', 'SLURMD_NODENAME', 'SLURM_TMPDIR')):
+        raise RuntimeError('UNet-Studio requires an allocated Linux Slurm compute job')
+    if PROJECT_ROOT is None or not re.fullmatch(r'[0-9a-f]{64}', PINNED_SIF_SHA256 or ''):
+        raise RuntimeError('Use the generated launcher from the prepared narval.local.json')
+    root = Path(PROJECT_ROOT)
+    inputs, outputs = root / 'inputs', root / 'outputs'
+    cwd = Path.cwd().resolve()
+    if not outputs.is_dir() or not cwd.is_relative_to(outputs.resolve()):
+        raise RuntimeError('Run directory must be inside this checkout\'s outputs directory')
+    runtime = root / 'tools/unet-studio-2025-09-05'
+    sif = runtime / 'unet-studio.sif'
+    if digest(sif) != PINNED_SIF_SHA256:
+        raise RuntimeError('SIF checksum differs from the execution configuration pin')
+    apptainer = shutil.which('apptainer')
+    if not apptainer:
+        raise RuntimeError('Load the apptainer module before submitting the job')
+    threads = os.environ.get('OMP_NUM_THREADS', '1')
+    if not re.fullmatch(r'[1-9][0-9]*', threads):
+        raise RuntimeError('OMP_NUM_THREADS must be a positive integer')
+    if int(threads) > int(os.environ.get('SLURM_CPUS_PER_TASK', '1')):
+        raise RuntimeError('Thread setting exceeds the Slurm CPU request')
+    args = [apptainer, 'exec', '--cleanenv', '--contain',
+            '--no-mount', 'hostfs,bind-paths',
+            '--workdir', os.environ['SLURM_TMPDIR'], '--pwd', str(cwd),
+            '--bind', f'{inputs}:{inputs}:ro',
+            '--bind', f'{outputs}:{outputs}:rw',
+            '--env', 'QT_QPA_PLATFORM=offscreen']
+    for key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
+                'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS'):
+        args += ['--env', f'{key}={threads}']
+    # Use exec, not the image runscript; retain the adapter's arguments verbatim.
+    # --contain (not --containall) keeps the backend process group visible to ps.
+    return args + [str(sif), '/opt/unet-studio/unet_studio', *argv]
+
+
+if __name__ == '__main__':
+    try:
+        args = command(sys.argv[1:])
+        env = {k: v for k, v in os.environ.items()
+               if not k.startswith(('APPTAINER_', 'APPTAINERENV_', 'SINGULARITY_', 'SINGULARITYENV_'))}
+        os.execve(args[0], args, env)
+    except (OSError, ValueError, KeyError, RuntimeError) as error:
+        sys.exit(f'UNet Apptainer launcher: {error}')
