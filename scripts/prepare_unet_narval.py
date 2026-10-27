@@ -171,7 +171,11 @@ def archive_manifest(path):
 
 
 def verify_archive(path):
-    checksum = path.with_name(path.name + '.sha256').read_text().split()[0]
+    sidecar = path.with_name(path.name + '.sha256')
+    fields = sidecar.read_text().split()
+    if not fields or not re.fullmatch(r'[0-9a-fA-F]{64}', fields[0]):
+        raise ValueError(f'Invalid OCI archive SHA256 sidecar: {sidecar}; expected 64 hexadecimal characters')
+    checksum = fields[0].lower()
     actual = sha256(path)
     if checksum != actual:
         raise ValueError('OCI archive transfer checksum differs')

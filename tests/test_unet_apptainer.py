@@ -42,6 +42,48 @@ class ContainerContracts(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Slurm'):
                 launcher['command']([])
 
+    def test_invalid_checksum_sidecars_fail_before_archive_is_read(self):
+        invalid = ['', ' \t\n', 'a' * 63, 'a' * 65, 'g' * 64,
+                   'sha256:' + 'a' * 64, 'not-a-checksum  source.oci.tar\n']
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'source.oci.tar'
+            sidecar = path.with_name(path.name + '.sha256')
+            for content in invalid:
+                with self.subTest(content=content):
+                    sidecar.write_text(content)
+                    with patch.object(prepare, 'sha256') as digest, \
+                         patch.object(prepare, 'archive_manifest') as manifest:
+                        with self.assertRaisesRegex(ValueError, 'expected 64 hexadecimal characters'):
+                            prepare.verify_archive(path)
+                        digest.assert_not_called()
+                        manifest.assert_not_called()
+
+    def test_invalid_checksum_sidecar_cli_reports_controlled_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'source.oci.tar'
+            sidecar = path.with_name(path.name + '.sha256')
+            for content in ('', ' \t\n', 'invalid  source.oci.tar\n'):
+                with self.subTest(content=content):
+                    sidecar.write_text(content)
+                    result = subprocess.run(
+                        [sys.executable, '-B', str(ROOT / 'scripts/prepare_unet_narval.py'),
+                         'verify-archive', '--archive', str(path)],
+                        capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn('UNet preparation: Invalid OCI archive SHA256 sidecar:', result.stderr)
+                    self.assertIn('expected 64 hexadecimal characters', result.stderr)
+                    self.assertNotIn('Traceback', result.stderr)
+
+    def test_checksum_mismatch_still_refuses_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'source.oci.tar'
+            path.write_bytes(b'tiny checksum fixture, not a container')
+            path.with_name(path.name + '.sha256').write_text('0' * 64 + '  source.oci.tar\n')
+            with patch.object(prepare, 'archive_manifest') as manifest:
+                with self.assertRaisesRegex(ValueError, 'transfer checksum differs'):
+                    prepare.verify_archive(path)
+                manifest.assert_not_called()
+
     def test_argument_and_bind_contract_without_launching_a_process(self):
         command = launcher['command']
         with tempfile.TemporaryDirectory(prefix='unet contract ') as tmp:
@@ -100,6 +142,13 @@ class ContainerContracts(unittest.TestCase):
             with patch.object(prepare, 'DIGEST', pin):
                 make_archive(pin)
                 self.assertEqual(prepare.archive_manifest(archive_path)['layers'], [])
+                archive_sha = prepare.sha256(archive_path)
+                sidecar = archive_path.with_name(archive_path.name + '.sha256')
+                for content in (archive_sha + '  fixture.tar\n', archive_sha + '\n',
+                                archive_sha.upper() + '  fixture.tar\n'):
+                    with self.subTest(sidecar=content), patch('builtins.print'):
+                        sidecar.write_text(content)
+                        self.assertEqual(prepare.verify_archive(archive_path), archive_sha)
                 make_archive('sha256:wrong')
                 with self.assertRaisesRegex(ValueError, 'pinned image'):
                     prepare.archive_manifest(archive_path)

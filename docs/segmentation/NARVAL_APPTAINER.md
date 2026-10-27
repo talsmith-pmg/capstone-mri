@@ -1,6 +1,8 @@
 # Narval: pinned UNet-Studio preparation
 
-**Prepared 2026-10-27; not executed on Narval.** No container layers downloaded, conversion, job submission or segmentation performed during preparation. Repository base: `9c4ac20fba8e1e506167b697fff8f3c67cc4876b` (matched GitHub `main`). See the [setup/decision log](MONO_T1_UNET_SETUP_LOG.md) for completed input staging.
+**Status as of 2026-10-27:** The committed preparation code (`e94b07a`), dedicated Python environment, and verified T1/model are on Narval. The pinned OCI archive has been downloaded, transferred and verified. SIF conversion, container startup, model loading and inference remain pending; no new masks exist. See the [setup/decision log](MONO_T1_UNET_SETUP_LOG.md#4-execution-progress--october-27-2026) for current execution status and scheduling evidence.
+
+This guide describes reproduction from committed code. Examples use `jerzim`'s paths/account; teammates must substitute their own authorized login, scratch/home paths and Slurm association. Keep new files off the near-full `/project/def-amirs` allocation.
 
 ## Decisions and verified policy
 
@@ -21,28 +23,69 @@ The registry manifest/config were rechecked using small metadata requests: Linux
 | OCI archive SHA256 | Computed after fetch, saved as `source.oci.tar.sha256`, checked after transfer; not the registry digest |
 | SIF SHA256 | Computed after conversion and scratch-copy verification; conversion outputs need their own pin |
 | Inner executable SHA256 | Must equal `edc349aaab22402905090b5ccb5a5f173e296edc4bc40bda15b68c1bcd14a2a7` |
-| Launcher SHA256 | Hash of `scripts/unet-apptainer`; becomes the runner's `executable_sha256` |
+| Generated launcher SHA256 | Hash of `tools/unet-studio-2025-09-05/unet-apptainer`; becomes the runner's `executable_sha256` |
+| Launcher template SHA256 | Hash of tracked `scripts/unet-apptainer`; recorded separately as `launcher_template_sha256` |
 
 A durable `tools/unet-studio-2025-09-05/conversion.json` receipt records the validated SIF hash, archive hash, inner hash, source, conversion limits, tool version and job before the final SIF is published. Metadata uses atomic, no-clobber writes under a preparation lock. Final `identity.json` additionally records the generated launcher hash; `narval.local.json` embeds it for run provenance.
 
 The tracked `scripts/unet-apptainer` is a template, not the runtime executable. Preparation generates ignored `tools/unet-studio-2025-09-05/unet-apptainer` with the SIF SHA256 and project root embedded in its code. The adapter pins this executable's checksum. Runtime compares the SIF with that embedded pin, **not mutable identity.json**: changing the SIF and its sidecar cannot preserve the previous executable/config pin. No runtime checksum is invented in the example.
 
-## A. Safe now: checkout, transfer and prerequisite checks
+## A. Committed code transfer and prerequisite checks
 
-**Narval login node:** the existing scratch directory contains ignored inputs, so a normal clone into that nonempty directory will fail. If it has no Git checkout yet:
+The actual transfer used a **Git bundle** because the Narval login node lacked GitHub HTTPS credentials. A bundle carries committed Git history, not ignored data or uncommitted edits. Narval was checked out at `e94b07ab66af142821b06608c1e778ff03cd3bb3` in detached-HEAD mode. Later commits do not automatically update that checkout.
+
+For a clean workstation checkout, first clone the feature branch using your normal GitHub authentication:
 
 ```sh
+git clone --branch narval-unet-apptainer-setup \
+  https://github.com/talsmith-pmg/capstone-mri.git capstone-mri
+cd capstone-mri
+```
+
+**Mac/workstation, from the repository root:** after the intended corrections are committed, confirm a clean checkout and record the full approved commit SHA printed below. The following are reproducible equivalents of the bundle transfer; do not overlay individual source files onto an older checkout.
+
+```sh
+git switch narval-unet-apptainer-setup &&
+  test -z "$(git status --porcelain)" &&
+  git rev-parse HEAD &&
+  git bundle create /tmp/capstone-mri-narval.bundle narval-unet-apptainer-setup &&
+  git bundle verify /tmp/capstone-mri-narval.bundle &&
+  rsync -tv --partial --progress /tmp/capstone-mri-narval.bundle \
+    jerzim@narval.alliancecan.ca:/scratch/jerzim/capstone-mri-narval.bundle
+```
+
+**Narval login node:** set `CAPSTONE_CODE_REVISION` to that approved full commit SHA in this session. The code below handles a first checkout into a directory that may already contain staged inputs, or an update of a clean existing checkout. It stops on local changes or checkout conflicts; it does not reset or force checkout.
+
+```sh
+(
+set -eu
+: "${CAPSTONE_CODE_REVISION:?Set to the approved full commit SHA printed on the workstation}"
 export CAPSTONE_ROOT=/scratch/jerzim/capstone-mri
+bundle=/scratch/jerzim/capstone-mri-narval.bundle
+mkdir -p "$CAPSTONE_ROOT"
 cd "$CAPSTONE_ROOT"
-if test ! -d .git; then
+if test -e .git; then
+    test -z "$(git status --porcelain)" || { echo 'Inspect local changes before updating.' >&2; exit 1; }
+else
     git init
-    git remote add origin https://github.com/talsmith-pmg/capstone-mri.git
-    git fetch origin main
-    git switch --detach 9c4ac20fba8e1e506167b697fff8f3c67cc4876b
 fi
-git status --short
+git bundle verify "$bundle"
+git fetch "$bundle" \
+  refs/heads/narval-unet-apptainer-setup:refs/remotes/bundle/narval-unet-apptainer-setup
+git merge-base --is-ancestor "$CAPSTONE_CODE_REVISION" refs/remotes/bundle/narval-unet-apptainer-setup
+git switch --detach "$CAPSTONE_CODE_REVISION"
 git rev-parse HEAD
+git status --short
 mkdir -p outputs/logs tools/unet-studio-2025-09-05
+)
+```
+
+Repeat the bundle transfer for subsequent committed updates, inspecting both revisions first. Record the full commit used for each job and rerun the tests after code changes. Inputs, model weights, OCI/SIF images, generated launchers, local configuration and outputs remain separate from Git. For input staging and `rsync` reproduction commands, follow the [setup log](MONO_T1_UNET_SETUP_LOG.md#2-verified-setup); a clean code checkout alone does not contain MRI data or model weights.
+
+**Narval login-node prerequisite checks:**
+
+```sh
+cd /scratch/jerzim/capstone-mri
 module load apptainer
 apptainer --version
 module spider python
@@ -51,28 +94,13 @@ sinfo -o '%P %a %l %D'
 diskusage_report
 ```
 
-If a checkout already exists, inspect its revision and changes before updating it; do not reset it. The two-step checkout above does not transfer private input data. An existing untracked file conflict stops checkout rather than being overwritten. The user verified `python/3.10.13`, `python/3.11.5`, Apptainer 1.3.5 and CPU account `def-amirs_cpu`. Use `python/3.11.5` below; wheel availability still needs checking. Confirm an available CPU partition/default; `/project/def-amirs`'s directory name alone is not proof of a valid Slurm account.
-
-**Mac, from the local repository root:** these changes are uncommitted and will not arrive through `git fetch`. Overlay only the prepared files; no data, local config, `.git`, applications or unrelated transcripts are copied:
-
-```sh
-rsync -avR \
-  .gitignore \
-  scripts/prepare_unet_narval.py scripts/unet-apptainer scripts/setup-narval-env.sh \
-  configs/segmentation/narval.example.json cluster/unet-prepare.sbatch \
-  src/capstone_mri/segmentation/resources.py \
-  src/capstone_mri/segmentation/unet_studio.py \
-  tests/test_unet_apptainer.py tests/test_unet_preparation.py \
-  docs/segmentation/MONO_T1_UNET_SETUP_LOG.md \
-  docs/segmentation/NARVAL_APPTAINER.md \
-  jerzim@narval.alliancecan.ca:/scratch/jerzim/capstone-mri/
-```
-
-For input transfer reproduction, see the log's `rsync` commands. Keep everything new off `/project/def-amirs`.
+The user verified Python modules `python/3.10.13` and `python/3.11.5`, Apptainer 1.3.5 and CPU account `def-amirs_cpu`. The environment below was successfully installed with Python 3.11.5 from Alliance's wheelhouse. Confirm an available, permitted CPU partition/default before submission; the candidate `cpubase_bycore_b1` is not yet confirmed for the complete request. The setup log records the maintenance-related scheduling failure.
 
 ## B. Python environment: login-node setup, no analysis
 
-Use the exact module confirmed by the user, `python/3.11.5`. The new **child-process** setup script uses `set -euo pipefail`, checks module load success, verifies the standalone module interpreter comes from CVMFS with the requested version, and verifies the new virtualenv's interpreter/base before its first pip command. It refuses existing environments and restricts the target to `$HOME/venvs`; it never falls back to the caller's active Python. Do not source the setup script.
+### First-time environment creation only
+
+Use the verified module `python/3.11.5`. The **child-process** setup script uses `set -euo pipefail`, checks module load success, verifies the standalone module interpreter comes from CVMFS with the requested version, and verifies the new virtualenv's interpreter/base before its first pip command. It refuses existing environments and restricts the target to `$HOME/venvs`; it never falls back to the caller's active Python. Do not source the setup script or rerun it for the environment already created on Narval.
 
 ```sh
 cd /scratch/jerzim/capstone-mri
@@ -85,9 +113,25 @@ bash scripts/setup-narval-env.sh &&
   python -B -m unittest discover -s tests -v
 ```
 
-The `&&` chain stops activation/tests if setup fails. Package operations use the new virtualenv's absolute Python path with `-I` and Alliance's `--no-index` wheelhouse. If creation or installation fails, inspect the incomplete dedicated directory; do not rerun against an existing environment or install into FSL. Export the same three variables, load the same modules and activate that environment in new login sessions. No host PyTorch/DIPY is needed. [Alliance Python guidance](https://docs.alliancecan.ca/wiki/Python#Creating_and_using_a_virtual_environment).
+The `&&` chain stops activation/tests if setup fails. Package operations use the new virtualenv's absolute Python path with `-I` and Alliance's `--no-index` wheelhouse. If creation or installation fails, inspect the incomplete dedicated directory; do not rerun against an existing environment or install into FSL. No host PyTorch/DIPY is needed. [Alliance Python guidance](https://docs.alliancecan.ca/wiki/Python#Creating_and_using_a_virtual_environment).
 
-**Before any large download**, inspect Narval's installed conversion settings; this reads configuration only and starts no container:
+### Reactivate an existing environment
+
+For the environment already created on Narval, or a new login session, load the same modules and reactivate it without reinstalling:
+
+```sh
+cd /scratch/jerzim/capstone-mri
+export CAPSTONE_ROOT="$PWD"
+export CAPSTONE_PYTHON_MODULE=python/3.11.5
+export CAPSTONE_ENV="$HOME/venvs/capstone-mri-seg"
+module load "$CAPSTONE_PYTHON_MODULE" apptainer &&
+  source "$CAPSTONE_ENV/bin/activate" &&
+  "$CAPSTONE_ENV/bin/python" -I -c 'import os, sys; from pathlib import Path; assert sys.version_info[:3] == (3, 11, 5); assert Path(sys.prefix).resolve() == Path(os.environ["CAPSTONE_ENV"]).resolve(); print(sys.executable)' &&
+  "$CAPSTONE_ENV/bin/python" -I -m pip check &&
+  python -B -m unittest discover -s tests -v
+```
+
+**Before conversion**, inspect Narval's installed settings; this reads configuration only and starts no container:
 
 ```sh
 python scripts/prepare_unet_narval.py inspect-conversion
@@ -97,9 +141,13 @@ Apptainer **1.3.5** supports `mksquashfs mem` and `mksquashfs procs` configurati
 
 These are compressor cache/worker limits, not a promise that the complete conversion fits 32 GiB. Slurm remains the job memory boundary; actual tool versions, compression behavior and peak usage still need a compute-node test. [1.3 configuration directives](https://apptainer.org/docs/admin/1.3/configfiles.html), [1.3.5 custom-config restriction](https://github.com/apptainer/apptainer/blob/v1.3.5/cmd/internal/cli/apptainer.go), [1.3.5 compressor argument construction](https://github.com/apptainer/apptainer/blob/v1.3.5/internal/pkg/build/build.go).
 
-## C. Later, deliberate large transfer: not authorized/executed in this preparation
+Narval inspection has already confirmed a non-setuid installation, so the job-local configuration route is selected. Recheck after an installation/module change.
 
-**Mac/workstation only:** allow at least 30 GiB free for archive plus transfer temporary files. `skopeo` is a prerequisite; on a Mac with Homebrew, `brew install skopeo` installs it outside FSL. This next command downloads ~11.57 GiB and must wait until ready to start the transfer:
+## C. OCI acquisition, transfer and verification
+
+**Completed for the current setup:** the pinned archive was downloaded on the Mac, transferred and verified on Narval. Its transfer checksum is `51aa9c73c98226505b1babf71774b892427bcbdeeeb6692c5744c0aa55497ffe`. Reuse this archive; do not repeat acquisition on the existing setup. Conversion and inference have not run.
+
+**First-time reproduction, Mac/workstation only:** allow at least 30 GiB free for archive plus transfer temporary files. `skopeo` is a prerequisite; on a Mac with Homebrew, `brew install skopeo` installs it outside FSL. The following fetch downloads ~11.57 GiB. Run it only when deliberately acquiring a new copy and after the conversion prerequisites pass:
 
 ```sh
 python3 scripts/prepare_unet_narval.py fetch
@@ -109,7 +157,7 @@ rsync -tv --partial --progress \
   jerzim@narval.alliancecan.ca:/scratch/jerzim/capstone-mri/tools/unet-studio-2025-09-05/
 ```
 
-The fetch uses `skopeo --override-os linux --override-arch amd64 copy --preserve-digests` with the full pinned digest; it validates the archive manifest/platform before writing its checksum. It refuses to replace an existing archive. Narval permits rsync/scp at `narval.alliancecan.ca`. No conversion runs on either login node or workstation.
+The fetch uses `skopeo --override-os linux --override-arch amd64 copy --preserve-digests` with the full pinned digest; it validates the archive manifest/platform before writing its checksum. It refuses to replace an existing archive. Narval permits rsync/scp at `narval.alliancecan.ca`. No conversion runs on either login node or workstation. The actual transfer was interrupted and resumed with `--partial --append-verify` (requires an rsync version supporting that option); always verify after transfer or resumption.
 
 **Narval login node after transfer** (checksum reads only):
 
@@ -118,6 +166,8 @@ cd /scratch/jerzim/capstone-mri
 source "$CAPSTONE_ENV/bin/activate"
 python scripts/prepare_unet_narval.py verify-archive
 ```
+
+The verifier requires a 64-character hexadecimal SHA256 token in the sidecar, checks the complete archive hash, then validates the pinned manifest/configuration and Linux/AMD64 platform. Empty/malformed sidecars or mismatches stop verification. A separately recreated OCI archive may have a different archive checksum; use its own generated sidecar and the same registry pin. These checks do not establish container startup or model compatibility.
 
 ## D. Later compute preparation: submits a job, no inference
 
