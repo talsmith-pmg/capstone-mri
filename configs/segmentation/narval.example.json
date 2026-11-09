@@ -1,0 +1,15 @@
+{
+  "interface": "packaged-2025-09",
+  "t1": "/scratch/jerzim/capstone-mri/inputs/Mono20221220_Dec_78dir/Mono20221220_gslider_78dir_t1.nii.gz",
+  "executable": "../../tools/unet-studio-2025-09-05/unet-apptainer",
+  "executable_sha256": "GENERATED_FROM_ACTUAL_LAUNCHER_AFTER_SIF_VALIDATION",
+  "model": "/scratch/jerzim/capstone-mri/inputs/models/unet_studio/rhesus.t1w.seg5.net.gz",
+  "model_sha256": "63cb5871b34c5e0e21f7991ad4abce7be8245ad0cfcc3eea1da1ed0007b6bd86",
+  "output_root": "/scratch/jerzim/capstone-mri/outputs/segmentation",
+  "prob_threshold": 0.5,
+  "threads": 1,
+  "max_rss_mib": 24576,
+  "timeout_seconds": 1800,
+  "reserve_disk_mib": 512,
+  "status": "Example only. Preparation generates narval.local.json after container checks; inference remains unvalidated."
+}

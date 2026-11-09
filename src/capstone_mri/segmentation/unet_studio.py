@@ -25,6 +25,7 @@ import numpy as np
 
 from capstone_mri.paths import project_root
 from capstone_mri.runtime import require_compute_job
+from capstone_mri.segmentation.resources import process_group_rss
 HERE = project_root() / "configs/segmentation"
 LABELS = {0: 'unclassified_background', 1: 'wm', 2: 'gm_cortical',
           3: 'gm_cerebellar', 4: 'gm_subcortical', 5: 'others_not_csf'}
@@ -161,18 +162,17 @@ def run_backend(command, run, cfg):
     start = time.monotonic()
     peak = 0
     outcome = {'device': 'cpu', 'thread_environment': {k: env[k] for k in env if k.endswith('NUM_THREADS') or k == 'VECLIB_MAXIMUM_THREADS'},
-               'rss_limit_mib': cfg['max_rss_mib'], 'rss_monitor': 'sampled child RSS; not a hard kernel allocation limit'}
+               'rss_limit_mib': cfg['max_rss_mib'],
+               'rss_monitor': 'sampled process-group RSS sum; shared pages may be counted repeatedly; Slurm is the hard allocation boundary'}
     with (run / 'backend.log').open('w') as log:
         proc = subprocess.Popen(command, cwd=run, env=env, stdout=log, stderr=subprocess.STDOUT,
                                 start_new_session=True)
         try:
             while proc.poll() is None:
-                ps = subprocess.run(['ps', '-o', 'rss=', '-p', str(proc.pid)], capture_output=True, text=True)
-                if ps.stdout.strip():
-                    rss = int(ps.stdout.strip()) * 1024
-                    peak = max(peak, rss)
-                    if rss > cfg['max_rss_mib'] * 1024**2:
-                        raise RuntimeError(f'Backend exceeded {cfg["max_rss_mib"]} MiB RSS limit; use a compute node for a larger run')
+                rss = process_group_rss(proc.pid)
+                peak = max(peak, rss)
+                if rss > cfg['max_rss_mib'] * 1024**2:
+                    raise RuntimeError(f'Backend process group exceeded {cfg["max_rss_mib"]} MiB sampled RSS limit')
                 if time.monotonic() - start > cfg['timeout_seconds']:
                     raise RuntimeError('Backend timed out; see backend.log')
                 time.sleep(0.5)
@@ -182,7 +182,7 @@ def run_backend(command, run, cfg):
         finally:
             stop_process(proc)
             outcome.update(elapsed_seconds=round(time.monotonic() - start, 2),
-                           sampled_peak_child_rss_mib=round(peak / 1024**2, 1))
+                           sampled_peak_process_group_rss_mib=round(peak / 1024**2, 1))
             write_json(run / 'resources.json', outcome)
 
 
