@@ -35,6 +35,21 @@ python3 scripts/capstone preprocess plan
 
 These commands do not run analysis, open viewers, install dependencies, connect to a cluster or submit jobs.
 
+## Experimental end-to-end pipeline
+
+See [PIPELINE.md](docs/PIPELINE.md) for multi-subject T1 segmentation → AFNI edges
+→ WM/GM refinement → ANTs alignment/QC → RUMBA-fODF-guided tractography → ZIP.
+Plans run without MRI packages:
+
+```sh
+python3 scripts/capstone pipeline run --config configs/pipeline/subjects.template.json
+```
+
+Execution is Slurm-only. T1, diffusion-space references and ordered sampled-fODF
+vertices are required; T2 is optional companion data. Linux inference and the
+combined orchestrator remain experimental. Manual and explicitly selected
+experimental automatic review policies are documented in the guide.
+
 ## Implementation status
 
 | Area | Current state |
@@ -43,6 +58,7 @@ These commands do not run analysis, open viewers, install dependencies, connect 
 | Tractography pilot | Existing 125-WM-voxel/1,000-seed tracking code retained; supplied pilot result archived |
 | Tracking and connectivity | Existing cleaned notebook retained; CLI launches its code cells with the same computation guards |
 | Segmentation | Existing experimental UNet-Studio T1 adapter retained; end-to-end inference remains unvalidated after the interrupted Mac test |
+| Experimental subject pipeline | Implemented orchestration, review/QC records and packaging; component runs exist, combined scientific run not yet validated |
 | Pure CSF segmentation and T2 inference | Not implemented/validated; the pinned model's “others” class is not pure CSF |
 | Tract isolation by region, mask or named bundle | Module placeholders and CLI contracts only |
 | Preprocessing | Acquisition template and planning command; supplied examples preserved, not presented as a runnable Mono pipeline |

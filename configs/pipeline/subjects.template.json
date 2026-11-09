@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "output_root": "../../outputs/pipeline",
+  "review_policy": "automatic_experimental",
+  "subjects": [
+    {
+      "id": "SUBJECT_SESSION",
+      "t1": "../../inputs/raw/SUBJECT_SESSION/t1.nii.gz",
+      "t2": "../../inputs/raw/SUBJECT_SESSION/t2.nii.gz",
+      "rumba": {
+        "fodf": "../../inputs/raw/SUBJECT_SESSION/rumba_fodf.nii.gz",
+        "reference": "../../inputs/raw/SUBJECT_SESSION/b0.nii.gz",
+        "vertices": "../../inputs/raw/SUBJECT_SESSION/rumba_vertices_voxel.txt",
+        "coordinate_frame": "voxel",
+        "sphere_type": "hemisphere",
+        "ordering_evidence": "REPLACE: document the RUMBA export's exact sampling order and coordinate convention; matching direction count alone is insufficient"
+      },
+      "segmentation": {
+        "mode": "unet",
+        "config": "../segmentation/unet.template.json"
+      },
+      "registration": {
+        "target_t1": "../../inputs/raw/SUBJECT_SESSION/t1_in_diffusion_space.nii.gz",
+        "threads": 2
+      },
+      "edge_refinement": {"band_mm": 1.0, "iterations": 50},
+      "tracking": {"seed_stride": 1, "max_seeds": null}
+    }
+  ]
+}
