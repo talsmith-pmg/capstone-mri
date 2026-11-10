@@ -18,6 +18,18 @@ Run `python3 scripts/capstone ...` from a source checkout, or `capstone-mri ...`
 | `preprocess plan` | Planning scaffold | Describes required acquisition-specific stages |
 | `preprocess run` | Placeholder | Returns code 2; does not run unreviewed examples |
 
+## Subject-independent experimental pipeline
+
+`pipeline prepare`, `pipeline run` and `pipeline track` default to printing a plan;
+all take `--config SUBJECT_MANIFEST`, and require a compute allocation with
+`--execute`. Prepare/run accept `--subject ID` or zero-based `--index N`.
+Track takes `--run PREPARED_RUN` and optionally `--review COMPLETED_REVIEW_JSON`.
+The pipeline automatically computes AFNI boundaries from the segmentation labels
+before its separate T1-intensity-edge refinement stage. It packages the continuous
+segmentation edges, binary boundary mask and cyan-boundary preview.
+See [PIPELINE.md](PIPELINE.md) for the input contract, policy choices, outputs and
+Slurm array commands. T2-only inference and fODF fitting are not implemented.
+
 ## Existing operation examples
 
 ```sh
@@ -67,6 +79,31 @@ No reviewed bundle definitions exist yet. A named tract requires anatomically ju
 
 ## Outputs
 
+### Experimental corrected Mono labels
+
+`python -m capstone_mri.tractography.corrected --config REVIEWED_CONFIG.json`
+prints a plan. Add `--execute` only inside an allocated compute job. This separate
+runner uses explicitly reviewed corrected labels, rather than the fixed supplied
+tissue-mask filenames used by `tractography run`. `--seed-stride 1` is full seed
+density; `--max-seeds 1000` supports a bounded cluster pilot.
+
+The configuration must pin `source_labels`, `aligned_labels` and `alignment_audit`
+with corresponding `_sha256` fields; provide a 3D diffusion `reference`, `fodf`,
+`output_root`, and optional `left_atlas`/`right_atlas`; and contain an explicit
+`alignment_review` with `accepted: true` and documented `evidence`. Acceptance
+must follow actual anatomical review; matching array shapes is insufficient.
+Paths resolve relative to the configuration file. The supported reviewed Mono
+mapping is `wm_labels: [1]`, `gm_labels: [2,3,4]`, `excluded_labels: [0,5]`.
+
+WM supplies seeds, GM supplies valid termination, and background/other are
+explicitly invalid/excluded. These are hard anatomical labels, not measured
+partial-volume fractions. No pure CSF map is inferred. The runner does not
+perform registration or silently fall back to supplied baseline masks. Numeric
+atlas IDs are retained in connectivity CSVs because anatomical name provenance
+remains unverified. Alignment, sphere ordering and anatomical validity remain
+scientific QC requirements; this is an experimental workflow.
+
+
 - Inspection: `outputs/learning/` or `outputs/provenance/`; current preserved tools replace their own generated report/PNG names within the selected output directory. Choose a new `--output-dir` to retain separate inspections.
 - Pilot: `outputs/tractography/pilot_JOBID_TIMESTAMP/`.
 - Notebook tracking: `outputs/tractography/TIMESTAMP/`.
@@ -74,3 +111,40 @@ No reviewed bundle definitions exist yet. A named tract requires anatomically ju
 - Slurm/environment logs: `outputs/logs/`.
 
 All outputs are ignored by Git. A successful command is not proof of anatomical alignment or scientific validity; the existing QC and provenance limitations still apply.
+
+### Experimental AFNI-edge refinement of existing T1 labels
+
+```sh
+PYTHONPATH=src python -m capstone_mri.segmentation.edge_refine \
+  --t1 inputs/SUBJECT/t1.nii.gz --labels outputs/SOURCE/corrected_labels.nii.gz \
+  --edges outputs/EDGES/T1_edges.nii.gz --output outputs/segmentation/NEW_RUN
+```
+
+Plan/help require only the standard library; add `--execute` only within an
+allocated Slurm compute job. Execution needs the inspection dependencies. Omitting
+`--edges` runs AFNI `3dedge3 -datum float` on the supplied T1 and requires AFNI on
+PATH. Supplied edges must derive from that T1; use `--t1-sha256`,
+`--labels-sha256` and `--edges-sha256` to pin reviewed input identity. All inputs
+must already share a 3D native-T1 grid; no registration/resampling is hidden.
+An existing output directory is refused.
+
+This consumes an existing segmentation; automatic UNet inference is not added.
+The supported mapping is WM=1, GM={2,3,4}, background=0, other=5. Experimental
+red/black ICM optimizes a binary WM/GM energy with robust Gaussian T1 intensity
+costs, an original-label change penalty and six-neighbor, AFNI-edge-weighted
+smoothness. Defaults: 1 mm interface band, 10 iterations, prior=1.5,
+intensity weight=0.5, smoothness weight=1.0. Pair weights are
+`exp(-4*(mean adjacent edge / tissue-positive-edge P95)^2) / neighbor spacing_mm`.
+Only original WM/GM voxels within the band can change. Background/other and
+interiors are frozen. Newly GM voxels inherit the nearest original GM subtype;
+GM subtype boundaries are not independently refined. There is no topology or
+anatomical improvement guarantee; this is a reviewable proposal, not a validated
+correction or automatic replacement for tractography inputs.
+
+Outputs: integer `segmentation_refined_experimental.nii.gz`, `changed_voxels`,
+`refinement_band`, an edge display mask, a comparison PNG and
+`segmentation_with_edges_RGB.nii.gz`. The RGB volume is **display only**, with
+cyan edges painted over tissue colors; never use it as tissue labels. The display
+threshold selects the top 10% of positive edge strengths inside original WM/GM;
+refinement uses continuous edges, not this display threshold. `COMPLETED.json`
+records input/output hashes, parameters and change counts. Source data stay intact.

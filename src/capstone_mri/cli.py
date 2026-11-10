@@ -60,6 +60,19 @@ def make_parser():
     for name in ["plan", "run"]:
         s = pp.add_parser(name, help="Show required steps" if name == "plan" else "PLANNED; refuses to execute unreviewed supplied examples")
         s.add_argument("--config", type=Path)
+    pipeline = sub.add_parser("pipeline", help="Subject-independent experimental segmentation, edges, registration and tracking", epilog=WARNING)
+    stages = pipeline.add_subparsers(dest="operation", required=True)
+    for name in ["prepare", "run", "track"]:
+        s = stages.add_parser(name, help={"prepare":"Generate refined labels and registration QC", "run":"Run all stages under configured review policy", "track":"Track from an unchanged prepared run"}[name])
+        s.add_argument("--config", type=Path, required=True)
+        s.add_argument("--execute", action="store_true", help="Compute allocation required; default prints plan only")
+        if name == "track":
+            s.add_argument("--run", type=Path, required=True)
+            s.add_argument("--review", type=Path, help="Completed review JSON matching this run")
+        else:
+            choice = s.add_mutually_exclusive_group()
+            choice.add_argument("--subject", help="Subject ID; default processes all sequentially")
+            choice.add_argument("--index", type=int, help="Zero-based manifest subject index for Slurm arrays")
     return p
 
 
@@ -69,6 +82,9 @@ def main(argv=None):
         os.environ["CAPSTONE_ROOT"] = str(args.project_root.expanduser().resolve())
     try:
         root = project_root()
+        if args.group == "pipeline":
+            from .pipeline.command import command
+            return command(args)
         if args.group == "init-dirs":
             prepare_directories()
             print("Created input/output directories; their entire contents are ignored by Git.")
@@ -131,6 +147,6 @@ def main(argv=None):
         if heavy:
             require_compute_job()
         return subprocess.call(command, env=env, cwd=root)
-    except (OSError, RuntimeError, ValueError) as error:
+    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1

@@ -12,7 +12,13 @@ The package shares project paths and an execution boundary while keeping scienti
 - `segmentation/tissue_maps.py`: future reviewed tissue-mapping boundary, particularly the unresolved CSF requirement.
 - `preprocessing/pipeline.py`: placeholder for a reviewed acquisition-specific pipeline.
 
-The current scope is setup and migration, not a wholesale scientific refactor. Existing modules/notebooks retain some duplicated validation and Mono-specific filenames. Their configuration/reference settings are documented accurately rather than presenting every future abstraction as functional.
+The experimental subject-independent pipeline is in `pipeline/`: standard-library
+configuration/CLI planning, compute-guarded stage orchestration, explicit ANTs
+alignment/QC, review records and packaging. It reuses `segmentation/edge_refine.py`
+and `tractography/corrected.py`; the latter accepts an ordered sphere file for
+new subjects instead of inheriting Mono's assumed sphere. See `PIPELINE.md`.
+
+The original framework scope was setup and migration. Existing modules/notebooks retain some duplicated validation and Mono-specific filenames. Their configuration/reference settings are documented accurately rather than presenting every future abstraction as functional.
 
 Future selection should separate pure selection predicates from file I/O, stream tractograms in bounded memory, and use a reference affine to interpret spatial coordinates. Tests should cover endpoints versus passage, reversed streamline orientation, mask boundaries, coordinate mismatches and empty selections before using real results.
 

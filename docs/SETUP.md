@@ -111,9 +111,18 @@ The template requests 32 GiB and limits sampled backend RSS to 24 GiB, but neith
 
 The initial Mac inference attempt was interrupted by a reported computer crash; its logs did not establish the cause and no segmentation was recovered. Local inference remains blocked. See [the recovery record](segmentation/RECOVERY.txt).
 
-Outputs include native structural-space labels, WM, separate GM components, a combined GM mask, others, a tissue union, logs, geometry checks and a QC image. **No pure CSF mask is produced.** These are not diffusion-space replacements until an explicitly reviewed registration/resampling step is implemented. A T2 backend/model is not yet integrated; `--modality T2` deliberately refuses execution.
+Outputs include native structural-space labels, WM, separate GM components, a combined GM mask, others, a tissue union, logs, geometry checks and a QC image. **No pure CSF mask is produced.** These are not diffusion-space replacements without the explicit registration/QC stage described in [PIPELINE.md](PIPELINE.md). A T2 backend/model is not yet integrated; `--modality T2` deliberately refuses execution.
 
-## 7 Validate the framework without analysis
+## 7 Subject-independent experimental pipeline
+
+See [PIPELINE.md](PIPELINE.md) for the complete subject manifest and cluster
+launch procedure. Use a dedicated environment with `.[pipeline]` plus compatible
+external AFNI/ANTs modules and, for inference, the pinned Linux segmentation
+backend. The combined orchestrator supports provided corrected labels as well as
+the experimental inference adapter. Incoming fODFs require explicit ordered
+vertices and final diffusion references. T2 remains companion data only.
+
+## 8 Validate the framework without analysis
 
 ```sh
 python3 -m unittest discover -s tests -v
