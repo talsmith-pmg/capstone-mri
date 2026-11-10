@@ -19,7 +19,7 @@ def command(args):
         selected = cfg['subjects']
     plan = dict(mode='execute' if args.execute else 'plan only',operation=args.operation,
         subjects=[s['id'] for s in selected], configuration=cfg,
-        stages=['segmentation','AFNI 3dedge3','WM/GM edge refinement','ANTs registration + QC','review policy','full-seed PFT tractography','ZIP'],
+        stages=['segmentation','AFNI 3dedge3 on segmentation labels','AFNI 3dedge3 on T1 intensities','WM/GM edge refinement','ANTs registration + QC','review policy','full-seed PFT tractography','ZIP'],
         review_policy=cfg['review_policy'],
         limitations=['Historical rhesus T1 model; Linux inference remains experimental',
             'T2 is companion input only; no T2 inference or RUMBA fitting',

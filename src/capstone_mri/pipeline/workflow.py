@@ -36,6 +36,11 @@ def segment(subject, run):
     return result/'segmentation_labels.nii.gz'
 
 
+def segmentation_boundaries(labels, run):
+    from capstone_mri.segmentation.boundaries import execute
+    return execute(labels, run/'segmentation_boundaries')
+
+
 def refine(subject, labels, run):
     from capstone_mri.segmentation.edge_refine import execute
     dest = run/'edge_refinement'
@@ -113,6 +118,10 @@ def prepare(cfg, subject):
         labels = segment(subject,run)
         record['stages']['segmentation'] = artifact(labels)
         write(run/'run.json',record)
+        boundaries = segmentation_boundaries(labels,run)
+        record['stages']['segmentation_boundaries'] = artifact(boundaries)
+        record['stages']['segmentation_boundary_report'] = artifact(boundaries.parent/'COMPLETED.json')
+        write(run/'run.json',record)
         refined = refine(subject,labels,run)
         record['stages']['edge_refinement'] = artifact(refined)
         write(run/'run.json',record)
@@ -149,6 +158,13 @@ def verify(run, cfg):
     if record['source_sha256'] != source_hashes(): raise ValueError('Pipeline code changed since preparation; start a new run')
     for item in [*record['inputs'].values(),*record['stages'].values()]:
         if sha256(item['path']) != item['sha256']: raise ValueError('Input/stage output changed since preparation: '+item['path'])
+    boundary_report = json.loads((run/'segmentation_boundaries/COMPLETED.json').read_text())
+    if boundary_report.get('status') != 'complete': raise ValueError('Segmentation boundaries have not completed')
+    if boundary_report['source_sha256'] != record['stages']['segmentation']['sha256']:
+        raise ValueError('Segmentation boundary report references a different segmentation')
+    for name,digest in boundary_report['output_sha256'].items():
+        if sha256(run/'segmentation_boundaries'/name) != digest:
+            raise ValueError('Segmentation boundary artifact changed: '+name)
     refined_report = json.loads((run/'edge_refinement/COMPLETED.json').read_text())
     for name,digest in refined_report['output_sha256'].items():
         if sha256(run/'edge_refinement'/name) != digest: raise ValueError('Edge refinement artifact changed: '+name)
@@ -243,12 +259,13 @@ def package(run):
     for p in run.rglob('*'):
         if not p.is_file(): continue
         if p.suffix in ['.json','.txt','.png','.csv','.py'] or p.name in [
+            'segmentation_edges.nii.gz','segmentation_edges_mask.nii.gz','afni.log',
             'tractography.trk','density_map.nii.gz','segmentation_refined_experimental.nii.gz',
             'segmentation_with_edges_RGB.nii.gz','edges_display_mask.nii.gz','changed_voxels.nii.gz',
             'refined_labels_dwi.nii.gz','wm_mask.nii.gz','gm_mask.nii.gz','excluded_not_csf_mask.nii.gz']:
             selected.append(p)
     write(run/'package_manifest.json',{'files':{str(p.relative_to(run)):sha256(p) for p in selected},
-        'note':'Source MRI, fODF, nonlinear transforms and full continuous edges remain at paths in run.json and alignment_audit.json. RGB overlays are display only. Tissue maps are not measured partial volumes or pure CSF.'})
+        'note':'Source MRI, fODF, nonlinear transforms and full continuous T1-intensity edges remain at paths in run.json and alignment_audit.json. RGB overlays are display only. Tissue maps are not measured partial volumes or pure CSF.'})
     archive = run/'deliverables.zip'
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
         for p in [*selected,run/'package_manifest.json']:

@@ -24,6 +24,9 @@ Run `python3 scripts/capstone ...` from a source checkout, or `capstone-mri ...`
 all take `--config SUBJECT_MANIFEST`, and require a compute allocation with
 `--execute`. Prepare/run accept `--subject ID` or zero-based `--index N`.
 Track takes `--run PREPARED_RUN` and optionally `--review COMPLETED_REVIEW_JSON`.
+The pipeline automatically computes AFNI boundaries from the segmentation labels
+before its separate T1-intensity-edge refinement stage. It packages the continuous
+segmentation edges, binary boundary mask and cyan-boundary preview.
 See [PIPELINE.md](PIPELINE.md) for the input contract, policy choices, outputs and
 Slurm array commands. T2-only inference and fODF fitting are not implemented.
 

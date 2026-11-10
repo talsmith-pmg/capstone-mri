@@ -37,7 +37,7 @@ These commands do not run analysis, open viewers, install dependencies, connect 
 
 ## Experimental end-to-end pipeline
 
-See [PIPELINE.md](docs/PIPELINE.md) for multi-subject T1 segmentation → AFNI edges
+See [PIPELINE.md](docs/PIPELINE.md) for multi-subject T1 segmentation → AFNI label boundaries and T1 edges
 → WM/GM refinement → ANTs alignment/QC → RUMBA-fODF-guided tractography → ZIP.
 Plans run without MRI packages:
 

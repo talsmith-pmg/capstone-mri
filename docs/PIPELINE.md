@@ -2,7 +2,7 @@
 
 This branch packages the workflow developed on Mono into subject-independent
 stages. It processes an existing sampled RUMBA fODF and native T1 through tissue
-segmentation, AFNI edges, constrained WM/GM refinement, ANTs registration, PFT
+segmentation, AFNI segmentation boundaries and T1 edges, constrained WM/GM refinement, ANTs registration, PFT
 tractography and deliverable packaging. It can process a manifest sequentially or
 one subject per Slurm array task. It does not watch an upload folder or submit
 jobs automatically.
@@ -58,30 +58,38 @@ conventions. Grid matching does not establish anatomical correspondence.
 
 1. Copy provided labels into the new run, or stage native T1 for the pinned UNet
    adapter, run inference and restore labels to the native voxel grid.
-2. Run `3dedge3 -datum float` on that subject's native T1, without added smoothing
+2. Run AFNI `3dedge3` on the segmentation label image itself, immediately after
+   inference or copying provided labels. Stage a float32 copy preserving the exact
+   0–5 labels and use `-scale_floats 1000` to avoid small-range truncation; AFNI
+   reverses the scaling in its output. Save continuous boundary strengths, an
+   `edges > 0` mask and a segmentation-with-cyan-boundaries preview. This highlights
+   all label transitions, including background/other. It does not modify tissue
+   labels, and edge magnitudes depend on category encoding rather than anatomical
+   confidence. These segmentation boundaries are separate from T1 intensity edges.
+3. Run `3dedge3 -datum float` on that subject's native T1, without added smoothing
    or an automatic brain mask. Keep the full continuous edge strengths.
-3. Apply the experimental binary WM/GM energy described in the CLI reference.
+4. Apply the experimental binary WM/GM energy described in the CLI reference.
    The default 1 mm interface band and original-label penalty constrain changes.
    Background/other and interiors stay fixed. GM subtypes are inherited from the
    nearest original GM when a WM voxel becomes GM. This does not independently
    refine boundaries between GM subtypes or guarantee preserved topology.
    Refinement must converge within the configured iteration limit (default 50).
-4. Run ANTs rigid + affine + SyN registration to the diffusion-space structural
+5. Run ANTs rigid + affine + SyN registration to the diffusion-space structural
    target, then warp the **refined integer labels** with nearest-neighbor
    interpolation, forward nonlinear warp then affine. Do not warp the RGB display
    image for tissue classification. Geometric QC checks grid identity, positive
    affine determinant and finite positive deformation Jacobians in WM/GM. A
    registered/target structural correlation of at least 0.8 is also required.
    Save anatomical and b0 label overlays; numerical QC is not anatomical truth.
-5. Apply the configured review policy and pin source/refined/aligned/audit hashes.
-6. Seed from aligned refined WM and stop using GM and excluded/background maps.
+6. Apply the configured review policy and pin source/refined/aligned/audit hashes.
+7. Seed from aligned refined WM and stop using GM and excluded/background maps.
    Reuse the supplied fODF; no RUMBA refit or original baseline tissue mask is
    substituted. Defaults reproduce the successful tracking settings: full seed
    density (8 seeds per WM voxel), 0.2 mm step, 30 degree angle, 15 particles,
    `max_cross=3`, `maxlen=200`, backtracking/front distances 1/0.5 mm, seed 42,
    `return_all=False`. The historical maximum step count limits track length to
    about 40 mm; “full” means all WM seeds, not all possible long bundles.
-7. Write TRK, density, optional numeric connectivity, separate display overlays,
+8. Write TRK, density, optional numeric connectivity, separate display overlays,
    change maps, QC, metadata and a checked ZIP. Empty tracking fails the run.
 
 ## Run without processing MRI
@@ -129,6 +137,7 @@ For a manual review checkpoint, set `"review_policy":"manual"`. `pipeline run` t
 segmentation, refinement and registration and records `awaiting_review`; it does
 not claim full completion. Inspect `edge_refinement/comparison.png`,
 `alignment/qc.png`, `alignment/reference_qc/qc.png` and the alignment audit.
+The label-boundary preview is `segmentation_boundaries/segmentation_edges_preview.png`.
 Copy the run's `review.template.json` to a review file, set `accepted:true` and
 record actual review evidence without changing its subject/config/output hashes.
 Then submit a tracking-only compute job:
@@ -159,6 +168,12 @@ are never overwritten. Changing policy requires a new prepared run.
 
 All results go under `outputs/pipeline/ID/run_TIMESTAMP/`:
 
+- `segmentation_boundaries/segmentation_edges.nii.gz`: continuous AFNI edges
+  computed from the initial segmentation labels, in native T1 space.
+- `segmentation_boundaries/segmentation_edges_mask.nii.gz`: binary boundary mask.
+- `segmentation_boundaries/segmentation_edges_preview.png`: segmentation with cyan
+  label boundaries, with source/command/scaling/output hashes in `COMPLETED.json`.
+  These volumes and the preview are included in `deliverables.zip`.
 - `edge_refinement/segmentation_refined_experimental.nii.gz`: proposed tissue labels.
 - `edge_refinement/T1_edges.nii.gz`: full continuous AFNI edge strengths.
 - `edge_refinement/segmentation_with_edges_RGB.nii.gz`: tissue colors with cyan
@@ -171,7 +186,7 @@ All results go under `outputs/pipeline/ID/run_TIMESTAMP/`:
   input/processing artifact hashes and command logs.
 - `deliverables.zip` with compact review/tracking outputs, `package_manifest.json`
   and `package.json` with the ZIP's checksum. Large source MRI/fODF, full continuous
-  edges and nonlinear fields stay in the run/input storage, with paths/hashes in
+  T1-intensity edges and nonlinear fields stay in the run/input storage, with paths/hashes in
   metadata; the ZIP is not a self-contained recomputation archive.
 - `COMPLETED.json` written only after tracking and ZIP integrity validation succeed.
 

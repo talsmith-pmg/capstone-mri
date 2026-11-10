@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from capstone_mri import cli
@@ -41,6 +42,14 @@ class PipelineTests(unittest.TestCase):
     def prepare(self):
         def segment(s,run):
             p=run/'initial.nii.gz'; p.write_text('initial labels'); return p
+        def boundaries(labels,run):
+            self.assertEqual(labels.name,'initial.nii.gz')
+            d=run/'segmentation_boundaries'; d.mkdir()
+            p=d/'segmentation_edges.nii.gz'; p.write_text('label boundaries')
+            mask=d/'segmentation_edges_mask.nii.gz'; mask.write_text('boundary mask')
+            (d/'COMPLETED.json').write_text(json.dumps({'status':'complete','source_sha256':config.sha256(labels),
+                'output_sha256':{p.name:config.sha256(p),mask.name:config.sha256(mask)}}))
+            return p
         def refine(s,labels,run):
             self.assertEqual(labels.name,'initial.nii.gz')
             d=run/'edge_refinement'; d.mkdir()
@@ -53,7 +62,7 @@ class PipelineTests(unittest.TestCase):
             p=d/'labels_dwi.nii.gz'; p.write_text('refined labels in diffusion space')
             audit=d/'alignment_audit.json'; audit.write_text(json.dumps({'passed':True,'sources':{str(labels):config.sha256(labels)}}))
             return p,audit
-        with patch.object(workflow,'require_compute_job'), patch.object(workflow,'outputs_dir',return_value=self.root/'outputs'), patch.object(workflow,'preflight',return_value={k:workflow.artifact(v) for k,v in config.input_paths(self.s).items()}), patch.object(workflow.importlib.metadata,'version',return_value='unit-test'), patch.object(workflow,'segment',side_effect=segment),patch.object(workflow,'refine',side_effect=refine),patch.object(workflow,'align',side_effect=align):
+        with patch.object(workflow,'require_compute_job'), patch.object(workflow,'outputs_dir',return_value=self.root/'outputs'), patch.object(workflow,'preflight',return_value={k:workflow.artifact(v) for k,v in config.input_paths(self.s).items()}), patch.object(workflow.importlib.metadata,'version',return_value='unit-test'), patch.object(workflow,'segment',side_effect=segment),patch.object(workflow,'segmentation_boundaries',side_effect=boundaries),patch.object(workflow,'refine',side_effect=refine),patch.object(workflow,'align',side_effect=align):
             return workflow.prepare(self.cfg,self.s)
 
     def test_plan_imports_no_scientific_packages_or_submits(self):
@@ -124,7 +133,16 @@ class PipelineTests(unittest.TestCase):
             workflow.track(self.cfg,run)
         self.assertEqual(json.loads((run/'COMPLETED.json').read_text())['status'],'complete')
         self.assertTrue((run/'deliverables.zip').exists())
+        with zipfile.ZipFile(run/'deliverables.zip') as z:
+            self.assertEqual(z.read('segmentation_boundaries/segmentation_edges.nii.gz'),b'label boundaries')
+            self.assertIn('segmentation_boundaries/segmentation_edges_mask.nii.gz',z.namelist())
         self.assertIn('No human anatomical review',json.loads((run/'review.json').read_text())['evidence'])
+
+    def test_modified_boundary_artifacts_prevent_tracking(self):
+        run=self.prepare()
+        (run/'segmentation_boundaries/segmentation_edges_mask.nii.gz').write_text('modified')
+        with self.assertRaisesRegex(ValueError,'Segmentation boundary artifact changed'):
+            workflow.verify(run,self.cfg)
 
     def test_concurrent_tracking_is_refused(self):
         self.cfg['review_policy']='automatic_experimental'
