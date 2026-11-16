@@ -74,3 +74,55 @@ No reviewed bundle definitions exist yet. A named tract requires anatomically ju
 - Slurm/environment logs: `outputs/logs/`.
 
 All outputs are ignored by Git. A successful command is not proof of anatomical alignment or scientific validity; the existing QC and provenance limitations still apply.
+
+### Experimental AFNI-edge refinement of existing T1 labels
+
+```sh
+PYTHONPATH=src python -m capstone_mri.segmentation.edge_refine \
+  --t1 inputs/SUBJECT/t1.nii.gz --labels outputs/SOURCE/corrected_labels.nii.gz \
+  --edges outputs/EDGES/T1_edges.nii.gz --output outputs/segmentation/NEW_RUN
+```
+
+Plan/help require only the standard library; add `--execute` only within an
+allocated Slurm compute job. Execution needs the inspection dependencies. Omitting
+`--edges` runs AFNI `3dedge3 -datum float` on the supplied T1 and requires AFNI on
+PATH. Supplied edges must derive from that T1; use `--t1-sha256`,
+`--labels-sha256` and `--edges-sha256` to pin reviewed input identity. All inputs
+must already share a 3D native-T1 grid; no registration/resampling is hidden.
+An existing output directory is refused.
+
+This consumes an existing segmentation; automatic UNet inference is not added.
+The supported mapping is WM=1, GM={2,3,4}, background=0, other=5. Experimental
+red/black ICM optimizes a binary WM/GM energy with robust Gaussian T1 intensity
+costs, an original-label change penalty and six-neighbor, AFNI-edge-weighted
+smoothness. Defaults: 1 mm interface band, 10 iterations, prior=1.5,
+intensity weight=0.5, smoothness weight=1.0. Pair weights are
+`exp(-4*(mean adjacent edge / tissue-positive-edge P95)^2) / neighbor spacing_mm`.
+Only original WM/GM voxels within the band can change. Background/other and
+interiors are frozen. Newly GM voxels inherit the nearest original GM subtype;
+GM subtype boundaries are not independently refined. There is no topology or
+anatomical improvement guarantee; this is a reviewable proposal, not a validated
+correction or automatic replacement for tractography inputs.
+
+Outputs: integer `segmentation_refined_experimental.nii.gz`, `changed_voxels`,
+`refinement_band`, an edge display mask, a comparison PNG and
+`segmentation_with_edges_RGB.nii.gz`. The RGB volume is **display only**, with
+cyan edges painted over tissue colors; never use it as tissue labels. The display
+threshold selects the top 10% of positive edge strengths inside original WM/GM;
+refinement uses continuous edges, not this display threshold. `COMPLETED.json`
+records input/output hashes, parameters and change counts. Source data stay intact.
+
+Refinement sensitivity can be adjusted with `--smoothness-weight` (default 1.0),
+`--prior-weight` (default 1.5), and `--intensity-weight` (default 0.5). All must be
+finite and nonnegative, with at least one positive. Lower smoothing reduces the
+pressure to remove small tissue components; it can preserve thin WM but also
+false islands. Lower prior weight permits more changes in either direction;
+higher intensity weight increases reliance on the fitted T1 intensity model.
+These controls do not selectively improve WM sensitivity or recover detail below
+the acquisition resolution. Defaults retain the previous energy and behavior.
+
+For a reviewable comparison, plan a separate run with, for example,
+`--smoothness-weight 0.5`, then compare against the default and manually reviewed
+boundaries. This is an experimental comparison value, not a validated optimum.
+Actual execution remains compute-job only. The refinement is T1-only; these
+options do not enable T2 inference or apply the T1 model to the supplied T2 labels.
