@@ -111,7 +111,7 @@ The template requests 32 GiB and limits sampled backend RSS to 24 GiB, but neith
 
 The initial Mac inference attempt was interrupted by a reported computer crash; its logs did not establish the cause and no segmentation was recovered. Local inference remains blocked. See [the recovery record](segmentation/RECOVERY.txt).
 
-Outputs include native structural-space labels, WM, separate GM components, a combined GM mask, others, a tissue union, logs, geometry checks and a QC image. **No pure CSF mask is produced.** These are not diffusion-space replacements until an explicitly reviewed registration/resampling step is implemented. A T2 backend/model is not yet integrated; `--modality T2` deliberately refuses execution.
+Outputs include native structural-space labels, WM, separate GM components, a combined GM mask, others, a tissue union, logs, geometry checks and a QC image. **No pure CSF mask is produced.** These are not diffusion-space replacements until an explicitly reviewed registration/resampling step is implemented. A T2 inference backend/model is not yet integrated; `segment unet --modality T2` deliberately refuses execution. Experimental edge-first refinement of existing native-T2 labels is available separately through `capstone_mri.segmentation.edge_refine --t2`; see [CLI instructions](CLI.md#experimental-edge-first-refinement-of-existing-t2-labels) and `cluster/t2-refine.sbatch`. It requires the dedicated segmentation environment including SciPy and an allocated compute job; it does not apply the T1 model to T2.
 
 ## 7 Validate the framework without analysis
 
